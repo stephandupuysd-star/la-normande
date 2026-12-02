@@ -41,15 +41,21 @@
             cursor: pointer;
             font-size: 0.95rem;
         }
-              .hero {
-            background: linear-gradient(90deg, rgba(15,15,15,0.85) 0%, rgba(15,15,15,0.35) 50%, rgba(0,0,0,0) 100%), 
-                        url('mannequin.png') right center / cover no-repeat;
+                     .hero {
+            background: linear-gradient(90deg, rgba(15,15,15,0.92) 0%, rgba(15,15,15,0.45) 52%, rgba(0,0,0,0) 100%), 
+                        url('mannequin.png') right 20% / cover no-repeat;
             color: white;
             display: flex;
-            align-items: center;
-            padding: 0 8%;
-            min-height: 360px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding: 3rem 8%;
+            min-height: 430px;
         }
+        .hero h2 { font-size: 2.5rem; max-width: 520px; margin: 0 0 0.8rem 0; }
+        .hero p { font-size: 1.1rem; max-width: 480px; margin: 0; color: #f0ece1; }
+
 
         .hero h2 { font-size: 2.3rem; margin-bottom: 0.5rem; }
         .hero p { font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
