@@ -1,529 +1,1533 @@
 index.html
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
+    stephandupuysd-star
+    la-normande
+
+Repository navigation
+
+    Code
+    Issues
+    Pull requests
+    Agents
+    Actions
+    Projects
+    Wiki
+    Security and quality
+    Insights
+    Settings
+
+Files
+tT
+
+    index.html
+
+    la-normande
+
+/
+in
+main
+
+    Edit
+    Preview
+
+ @@ -3,527 +3,322 @@
+ <html lang="fr">
+	
+ <html lang="fr">
+ <head>
+	
+ <head>
+ <meta charset="UTF-8">
+	
+ <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
+	
+<title>La Normande</title>
 <title>La Normande | Côte d'Ivoire</title>
+	
+ 
+	
+ 
+ <style>
+	
+ <style>
 
-<style>
-
-:root{
+	
+ :root{
+	
+ :root{
     --gold:#c9ab63;
+	
+--gold:#c6a55c;--ivory:#faf7f1;--dark:#151515;--green:#2eaf5d;
     --black:#171717;
+	
     --cream:#f5f2eb;
+	
     --border:#dac9aa;
+	
     --green:#35a853;
+	
 }
+	
 
+	
 *{
+	
     margin:0;
+	
     padding:0;
+	
     box-sizing:border-box;
-}
+	
+ }
+	
+ }
 
+	
+*{margin:0;padding:0;box-sizing:border-box}
 body{
+	
+body{font-family:Segoe UI,sans-serif;background:#faf7f1;color:#333}
     font-family:'Segoe UI',sans-serif;
+	
     background:var(--cream);
+	
     color:#222;
+	
 }
+	
 
-header{
+	
+ header{
+	
+ header{
     background:#1f1f1f;
+	
+background:#151515;color:#fff;padding:15px 25px;
     height:80px;
+	
+display:flex;justify-content:space-between;align-items:center;
     display:flex;
+	
+position:sticky;top:0
     align-items:center;
+	
     justify-content:space-between;
+	
     padding:0 50px;
+	
     position:sticky;
+	
     top:0;
+	
     z-index:1000;
+	
 }
+	
 
+	
 .logo{
+	
     font-size:34px;
+	
     font-weight:bold;
+	
     color:var(--gold);
+	
 }
+	
 
+	
 nav{
+	
     display:flex;
+	
     gap:25px;
+	
 }
+	
 
+	
 nav a{
+	
     color:white;
+	
     text-decoration:none;
+	
 }
+	
 
+	
 nav a:hover{
+	
     color:var(--gold);
+	
 }
+	
 
+	
 .cart-btn{
+	
     background:var(--gold);
+	
     border:none;
+	
     padding:10px 18px;
+	
     border-radius:25px;
+	
     font-weight:bold;
+	
     cursor:pointer;
-}
-
-.hero{
+	
+ }
+	
+ }
+	
+.logo{font-size:32px;font-weight:700;color:var(--gold)}
+	
+.cart{background:var(--gold);padding:10px 15px;border-radius:20px}
+ 
+	
+ 
+ .hero{
+	
+ .hero{
     height:520px;
+	
+height:520px;
 
+	
+background:
     background:
+	
+linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),
     linear-gradient(
+	
+url("images/hero.jpg");
         rgba(0,0,0,.45),
+	
+background-size:cover;
         rgba(0,0,0,.45)
+	
+background-position:center;
     ),
+	
+display:flex;
     url("images/hero.jpg");
+	
+align-items:center;
 
+	
+padding-left:10%;
     background-size:cover;
+	
+}
     background-position:center;
+	
+.hero h1{color:#fff;font-size:58px;font-weight:300}
 
+	
+.hero span{color:var(--gold)}
     display:flex;
+	
+.hero p{color:#f4e3b8;margin-top:15px}
     align-items:center;
+	
 
+
+	
+.container{max-width:1200px;margin:auto;padding:30px}
     padding-left:10%;
+	
+h2{text-align:center;margin-bottom:25px}
 }
+	
 
+	
 .hero-content{
+	
     max-width:600px;
+	
 }
+	
 
+	
 .hero h1{
+	
     font-size:64px;
+	
     line-height:1.15;
+	
     font-weight:300;
+	
     color:white;
+	
 }
+	
 
+	
 .hero span{
+	
     color:var(--gold);
+	
 }
+	
 
+	
 .collections{
+	
     max-width:1200px;
+	
     margin:auto;
+	
     padding:50px 20px;
+	
 }
+	
 
+	
 .collections h2{
+	
     text-align:center;
+	
     margin-bottom:30px;
+	
     font-size:38px;
+	
 }
-
-.products{
+	
+ 
+	
+ 
+ .products{
+	
+ .products{
     display:grid;
+	
+display:grid;
     grid-template-columns:
+	
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
     repeat(auto-fit,minmax(250px,1fr));
+	
+gap:20px;
     gap:20px;
+	
 }
+	
 
+	
 .product{
+	
     background:white;
+	
     border-radius:12px;
+	
     overflow:hidden;
+	
     border:1px solid var(--border);
+	
     transition:.3s;
-}
-
+	
+ }
+	
+ }
+ 
+	
+ 
 .product:hover{
+	
+.card{
     transform:translateY(-5px);
+	
+background:#fff;
     box-shadow:
+	
+border-radius:15px;
     0 10px 25px rgba(0,0,0,.12);
-}
-
+	
+overflow:hidden;
+	
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+ }
+	
+ }
+ 
+	
+ 
 .product img{
+	
+.card img{
     width:100%;
+	
+width:100%;
     height:260px;
+	
+height:240px;
     object-fit:cover;
-}
-
+	
+object-fit:cover;
+ }
+	
+ }
+ 
+	
+ 
 .product-body{
+	
+.card-body{padding:15px;text-align:center}
     padding:15px;
+	
+.price{color:var(--gold);font-size:22px;font-weight:bold;margin:10px 0}
     text-align:center;
+	
 }
+	
 
+	
 .product h3{
+	
     margin-bottom:10px;
+	
 }
-
+	
+ 
+	
+ 
 .price{
+	
+.btn{
     color:var(--gold);
+	
+width:100%;
     font-size:22px;
+	
+padding:12px;
     font-weight:bold;
+	
+background:#111;
     margin-bottom:15px;
-}
-
+	
+color:#fff;
+	
+border:none;
+	
+cursor:pointer;
+ }
+	
+ }
+ 
+	
+ 
 .product button{
+	
     width:100%;
+	
     padding:12px;
+	
     background:black;
+	
     color:white;
+	
     border:none;
+	
     border-radius:6px;
+	
     cursor:pointer;
+	
 }
+	
 
+	
 .product button:hover{
+	
     background:var(--gold);
+	
     color:black;
+	
 }
-.checkout{
+	
+ .checkout{
+	
+ .checkout{
     max-width:1200px;
+	
+background:#fff;
     margin:40px auto;
+	
+margin-top:40px;
     background:white;
+	
+padding:25px;
     padding:30px;
+	
+border-radius:15px;
     border-radius:12px;
+	
+}
     box-shadow:0 5px 15px rgba(0,0,0,.08);
-}
+	
 
+}
+	
+.cart-item{
+
+	
+display:flex;
 .checkout h2{
+	
+justify-content:space-between;
     text-align:center;
+	
+align-items:center;
     margin-bottom:25px;
+	
+background:#faf8f3;
 }
+	
+padding:10px;
 
+	
+margin-bottom:10px;
 .form-row{
+	
+border-radius:8px;
     display:grid;
+	
+}
     grid-template-columns:1fr 1fr 1fr;
+	
+
     gap:12px;
+	
+.remove{
     margin-top:20px;
+	
+background:#d9534f;
 }
-
-input,
-select{
-    width:100%;
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:6px;
+	
+color:#fff;
+	
+border:none;
+	
+width:32px;
+	
+height:32px;
+	
+border-radius:50%;
+	
+cursor:pointer;
+	
 }
+	
 
-.cart-line{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:14px;
-    margin-bottom:10px;
-    background:#faf8f3;
-    border:1px solid #e5dcc8;
-    border-radius:10px;
+	
+input,select,textarea{
+	
+width:100%;
+	
+padding:12px;
+	
+margin-top:10px;
+	
+border:1px solid #ddd;
+	
+border-radius:8px;
+	
 }
+	
 
-.cart-product{
-    display:flex;
-    align-items:center;
-    gap:15px;
+	
+.gps{
+	
+background:var(--green);
+	
+color:white;
+	
+border:none;
+	
+padding:12px;
+	
+width:100%;
+	
+margin-top:10px;
+	
+cursor:pointer;
+	
+border-radius:8px;
+	
 }
+	
 
-.cart-thumb{
-    width:60px;
-    height:60px;
-    object-fit:cover;
-    border-radius:8px;
+	
+.total{
+	
+margin-top:15px;
+	
+padding:15px;
+	
+background:linear-gradient(135deg,#f9f2e2,#e5d2a4);
+	
+border-radius:10px;
+	
+font-weight:bold;
+	
 }
+	
 
-.cart-name{
-    font-weight:600;
+	
+.whatsapp{
+	
+margin-top:15px;
+	
+width:100%;
+	
+padding:16px;
+	
+background:linear-gradient(135deg,#c6a55c,#e0c483);
+	
+border:none;
+	
+font-size:18px;
+	
+font-weight:bold;
+	
+cursor:pointer;
+	
+border-radius:10px;
+	
 }
+	
 
-.cart-price{
-    color:var(--gold);
-    font-weight:bold;
+	
+footer{
+	
+background:#151515;
+	
+color:#fff;
+	
+text-align:center;
+	
+padding:40px;
+	
+margin-top:40px;
+	
 }
+	
 
-.remove-btn{
-    width:34px;
-    height:34px;
-    border:none;
-    background:#fff;
-    border-radius:50%;
-    cursor:pointer;
-    border:1px solid #ddd;
+	
+@media(max-width:768px){
+	
+.hero h1{font-size:40px}
+	
 }
+	
+</style>
+	
+</head>
+	
 
-.remove-btn:hover{
-    background:#d9534f;
-    color:white;
-}
+	
+<body>
+	
 
-.empty-cart{
-    padding:30px;
-    text-align:center;
-    color:#777;
-    border:2px dashed #ddd;
-<section
-class="collections"
-id="collections">
+	
+<header>
+	
+<div class="logo">La Normande</div>
+	
+<div class="cart">🛒 <span id="count">0</span></div>
+	
+</header>
+	
 
-    <h2>
-        Nos Collections
-    </h2>
-
-    <div
-        id="products"
-        class="products">
-    </div>
-
+	
+<section class="hero">
+	
+<div>
+	
+<h1>L'élégance féminine<br><span>en Côte d'Ivoire</span></h1>
+	
+<p>Sacs • Bijoux • Accessoires</p>
+	
+</div>
+	
 </section>
+ 
+	
+ 
+input,
+	
+<div class="container">
+select{
+	
+    width:100%;
+	
+    padding:12px;
+	
+    border:1px solid #ccc;
+	
+    border-radius:6px;
+	
+}
+	
+ 
+	
+ 
+.cart-line{
+	
+<h2>Nos Collections</h2>
+    display:flex;
+	
+    justify-content:space-between;
+	
+    align-items:center;
+	
+    padding:14px;
+	
+    margin-bottom:10px;
+	
+    background:#faf8f3;
+	
+    border:1px solid #e5dcc8;
+	
+    border-radius:10px;
+	
+}
+	
+ 
+	
+ 
+.cart-product{
+	
+<div id="products" class="products"></div>
+    display:flex;
+	
+    align-items:center;
+	
+    gap:15px;
+	
+}
+	
+ 
+	
+ 
+.cart-thumb{
+	
+<div class="checkout">
+    width:60px;
+	
+    height:60px;
+	
+    object-fit:cover;
+	
+    border-radius:8px;
+	
+}
+	
+ 
+	
+ 
+.cart-name{
+	
+<h2>Votre Commande</h2>
+    font-weight:600;
+	
+}
+	
+ 
+	
+ 
+.cart-price{
+	
+<div id="cartItems"></div>
+    color:var(--gold);
+	
+    font-weight:bold;
+	
+}
+	
+ 
+	
+ 
+.remove-btn{
+	
+<div class="total">
+    width:34px;
+	
+Articles : <span id="subtotal">0</span> FCFA<br>
+    height:34px;
+	
+Livraison : <span id="shipping">0</span> FCFA<br><hr><br>
+    border:none;
+	
+Total : <span id="total">0</span> FCFA
+    background:#fff;
+	
+</div>
+    border-radius:50%;
+	
+    cursor:pointer;
+	
+    border:1px solid #ddd;
+	
+}
+	
+ 
+	
+ 
+.remove-btn:hover{
+	
+<input id="name" placeholder="Nom complet">
+    background:#d9534f;
+	
+<input id="phone" placeholder="Téléphone WhatsApp">
+    color:white;
+	
+}
+	
 
+	
+.empty-cart{
+	
+    padding:30px;
+	
+    text-align:center;
+	
+    color:#777;
+	
+    border:2px dashed #ddd;
+	
 <section
-class="checkout"
-id="checkout">
-
+	
+class="collections"
+	
+id="collections">
+	
+ 
+	
+ 
     <h2>
-        Finaliser votre commande
+	
+<select id="delivery">
+        Nos Collections
+	
+<option value="1500">Livraison Abidjan (1500 FCFA)</option>
     </h2>
+	
+<option value="3000">Intérieur du pays (3000 FCFA)</option>
+	
+<option value="0">Point relais (0 FCFA)</option>
+	
+</select>
+ 
+	
+ 
+    <div
+	
+<textarea id="address" placeholder="Adresse de livraison"></textarea>
+        id="products"
+	
+        class="products">
+	
+    </div>
+	
 
+	
+</section>
+	
+ 
+	
+ 
+<section
+	
+<button class="gps" onclick="gps()">
+class="checkout"
+	
+📍 Partager ma position GPS
+id="checkout">
+	
+</button>
+ 
+	
+ 
+    <h2>
+	
+<input id="coords" placeholder="Coordonnées GPS" readonly>
+        Finaliser votre commande
+	
+    </h2>
+	
+ 
+	
+ 
     <div id="cart-items">
+	
+<button class="whatsapp" onclick="sendOrder()">
     </div>
-
+	
+Commander via WhatsApp
+	
+</button>
+ 
+	
+ 
     <div class="cart-total">
-
+	
+</div>
+ 
+	
+ 
         Total :
+	
+</div>
         <span id="total">
+	
             0
+	
         </span>
+	
         FCFA
-
+	
+ 
+	
+ 
     </div>
-
+	
+<footer>
+	
+<h3>La Normande</h3>
+	
+<p>Sacs à main • Bijoux • Accessoires</p>
+	
+</footer>
+ 
+	
+ 
     <div class="form-row">
-
+	
+<script>
+	
+const whatsapp="VOTRE_NUMERO";
+ 
+	
+ 
         <input
+	
+const products=[
             type="text"
+	
+{id:1,name:"Sac Élégance Doré",price:18000,img:"https://picsum.photos/500/400?1"},
             id="name"
+	
+{id:2,name:"Parure Luxe",price:12500,img:"https://picsum.photos/500/400?2"},
             placeholder="Nom complet">
-
+	
+{id:3,name:"Pochette Soirée",price:15000,img:"https://picsum.photos/500/400?3"},
+	
+{id:4,name:"Lunettes Élégance",price:8500,img:"https://picsum.photos/500/400?4"}
+	
+];
+ 
+	
+ 
         <input
+	
+let cart=[];
             type="tel
+	
 function addToCart(id){
-
+	
+ 
+	
+ 
     const product =
+	
+const zone=document.getElementById('products');
     products.find(
+	
         p => p.id === id
+	
     );
-
+	
+ 
+	
+ 
     cart.push(product);
+	
+products.forEach(p=>{
 
+	
+zone.innerHTML+=`
     updateCart();
-
-}
-
+	
+<div class="card">
+	
+<img src="${p.img}">
+	
+<div class="card-body">
+	
+<h3>${p.name}</h3>
+	
+<div class="price">${p.price.toLocaleString()} FCFA</div>
+	
+<button class="btn" onclick="add(${p.id})">Ajouter</button>
+	
+</div>
+	
+</div>`;
+	
+});
+ 
+	
+ 
+	
+function add(id){
+	
+cart.push(products.find(x=>x.id===id));
+	
+update();
+ }
+	
+ }
+ 
+	
+ 
 function removeFromCart(index){
+	
+function removeItem(i){
 
+	
+cart.splice(i,1);
     cart.splice(index,1);
+	
+update();
 
+	
     updateCart();
+	
 
-}
-
+	
+ }
+	
+ }
+ 
+	
+ 
 function updateCart(){
+	
+function update(){
 
+	
     document
+	
     .getElementById("cart-count")
+	
     .textContent = cart.length;
+	
 
+	
     if(cart.length === 0){
+	
 
+	
         document
+	
         .getElementById("cart-items")
+	
         .innerHTML =
+	
 
+	
         `
+	
         <div class="empty-cart">
+	
             🛍️ Votre panier est vide
+	
         </div>
+	
         `;
+	
 
+	
         document
+	
         .getElementById("total")
+	
         .textContent = "0";
+	
 
+	
         return;
+	
 
+	
     }
+	
 
+	
     let total = 0;
+	
 
+	
     let html = "";
+	
 
+	
     cart.forEach((item,index)=>{
+	
 
+	
         total += item.price;
+	
 
+	
         html += `
+	
 
+	
         <div class="cart-line">
+	
 
+	
             <div class="cart-product">
-
+	
+ 
+	
+ 
                 <img
+	
+document.getElementById('count').textContent=cart.length;
                 src="${item.image}"
+	
                 class="cart-thumb">
-
+	
+ 
+	
+ 
                 <div>
-
+	
+let subtotal=0;
+	
+let html='';
+ 
+	
+ 
                     <div class="cart-name">
+	
+cart.forEach((p,i)=>{
                         ${item.name}
+	
+subtotal+=p.price;
                     </div>
-
+	
+html+=`
+	
+<div class="cart-item">
+	
+<span>${p.name}</span>
+	
+<div>
+	
+${p.price.toLocaleString()} FCFA
+	
+<button class="remove" onclick="removeItem(${i})">×</button>
+	
+</div>
+	
+</div>`;
+	
+});
+ 
+	
+ 
                     <div class="cart-price">
+	
+if(cart.length===0) html='<div class="cart-item">Panier vide</div>';
                         ${item.price.toLocaleString()}
+	
                         FCFA
+	
                     </div>
-
+	
+ 
+	
+ 
                 </div>
+	
+const shipping=parseInt(
 
+	
+document.getElementById('delivery').value||0
             </div>
+	
+);
 
+	
             <button
+	
             class="remove-btn"
+	
             onclick="removeFromCart(${index})">
+	
 
+	
             ✕
+	
 
+	
             </button>
+	
 
+	
         </div>
+	
 
+	
         `;
+	
 
+	
     });
+	
 
+	
     document
+	
     .getElementById("cart-items")
+	
     .innerHTML = html;
+	
 
+	
     document
+	
     .getElementById("total")
+	
     .textContent =
+	
     total.toLocaleString();
-
-}
+	
+ 
+	
+ 
+	
+document.getElementById('cartItems').innerHTML=html;
+	
+document.getElementById('subtotal').textContent=subtotal.toLocaleString();
+	
+document.getElementById('shipping').textContent=shipping.toLocaleString();
+	
+document.getElementById('total').textContent=(subtotal+shipping).toLocaleString();
+ }
+	
+ }
 function getLocation(){
+	
 
+	
     if(!navigator.geolocation){
+	
 
+	
         alert(
+	
             "La géolocalisation n'est pas disponible sur cet appareil."
+	
         );
+	
 
+	
         return;
+	
     }
+	
 
+	
     navigator.geolocation.getCurrentPosition(
+	
 
+	
         function(position){
+	
 
+	
             document.getElementById("gps").value =
-
+	
+ 
+	
+ 
             position.coords.latitude +
+	
+document.getElementById('delivery').addEventListener('change',update);
             ", " +
+	
             position.coords.longitude;
+	
 
+	
         },
+	
 
+	
         function(){
+	
 
+	
             alert(
+	
                 "Impossible de récupérer votre position GPS."
+	
             );
+	
 
+	
         }
+	
 
+	
     );
-
-}
-
-function sendOrder(){
-
+	
+ 
+	
+ 
+	
+function gps(){
+	
+navigator.geolocation.getCurrentPosition(pos=>{
+	
+document.getElementById('coords').value=
+	
+pos.coords.latitude+", "+pos.coords.longitude;
+	
+});
+ }
+	
+ }
+ 
+	
+ 
+ function sendOrder(){
+	
+ function sendOrder(){
+ 
+	
+ 
     if(cart.length === 0){
+	
+if(cart.length===0){
 
+	
+alert("Panier vide");
         alert(
+	
+return;
             "Votre panier est vide."
-        );
-
-        return;
-
-    }
-
-    const name =
-    document.getElementById("name").value;
-
-    const phone =
-    document.getElementById("phone").value;
-
-    const gps =
-    document.getElementById("gps").value;
-
-    const delivery =
-    document.getElementById("delivery").value;
-
-    const payment =
-    document.querySelector(
-        'input[name="payment"]:checked'
-    ).value;
-
-    let total = 0;
-
-    let message =
-`Bonjour La Normande,
-
-Nom : ${name}
-Téléphone : ${phone}
-
-Mode de livraison : ${delivery}
-
-GPS : ${gps}
-
-Paiement : ${payment}
-
-Produits :
-`;
-
-    cart.forEach(item=>{
-
-        total += item.price;
-
-        message +=
-`- ${item.name}
-  ${item.price.toLocaleString()} FCFA
-
-`;
-
-    });
-
-    message +=
-`
-Total :
-${total.toLocaleString()} FCFA`;
-
-    const whatsappUrl =
-
-    `https://wa.me/${whatsappNumber}?text=${
-        encodeURIComponent(message)
-    }`;
-
-    window.open(
-        whatsappUrl,
-        "_blank"
-    );
-
+	
 }
+        );
+	
 
+	
+        return;
+	
+
+	
+    }
+	
+
+	
+    const name =
+	
+    document.getElementById("name").value;
+	
+
+	
+    const phone =
+	
+    document.getElementById("phone").value;
+	
+
+	
+    const gps =
+	
+    document.getElementById("gps").value;
+	
+
+	
+    const delivery =
+	
+    document.getElementById("delivery").value;
+	
+
+	
+    const payment =
+	
+    document.querySelector(
+	
+        'input[name="payment"]:checked'
+	
+    ).value;
+	
+
+	
+    let total = 0;
+	
+
+	
+    let message =
+	
+`Bonjour La Normande,
+	
+
+	
+Nom : ${name}
+	
+Téléphone : ${phone}
+	
+
+	
+Mode de livraison : ${delivery}
+	
+
+	
+GPS : ${gps}
+	
+
+	
+Paiement : ${payment}
+	
+
+	
+Produits :
+	
+`;
+	
+
+	
+    cart.forEach(item=>{
+	
+ 
+	
+ 
+        total += item.price;
+	
+let msg=
+	
+`Bonjour La Normande
+ 
+	
+ 
+        message +=
+	
+Nom: ${name.value}
+`- ${item.name}
+	
+Téléphone: ${phone.value}
+  ${item.price.toLocaleString()} FCFA
+	
+Adresse: ${address.value}
+	
+GPS: ${coords.value}
+ 
+	
+ 
+	
+Produits:
+ `;
+	
+ `;
+ 
+	
+ 
+    });
+	
+cart.forEach(p=>{
+	
+msg+=`- ${p.name} (${p.price} FCFA)\n`;
+	
+});
+ 
+	
+ 
+    message +=
+	
+msg+=`\nTotal: ${total.textContent} FCFA`;
+`
+	
+Total :
+	
+${total.toLocaleString()} FCFA`;
+	
+
+	
+    const whatsappUrl =
+	
+
+	
+    `https://wa.me/${whatsappNumber}?text=${
+	
+        encodeURIComponent(message)
+	
+    }`;
+	
+
+	
+    window.open(
+	
+        whatsappUrl,
+	
+        "_blank"
+	
+    );
+	
+ 
+	
+ 
+	
+window.open(
+	
+`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`,
+	
+'_blank'
+	
+);
+ }
+	
+ }
+ 
+	
+ 
 renderProducts();
+	
+update();
 updateCart();
+	
 
-</script>
-
-</body>
+	
+ </script>
+	
+ </script>
+ 
+	
+ 
+ </body>
+	
+ </body>
+</html>
+	
 </html>
 
+	
 index.html
+	
 
+	
 images/
+	
 └── hero.jpg
+	
