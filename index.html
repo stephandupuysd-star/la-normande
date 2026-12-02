@@ -193,5 +193,196 @@ index.html
 
 <script>
     const products = [
+                        <select id="relais-point">
+                    <option value="Cocody Angré - 8ème Tranche">Cocody Angré - 8ème Tranche</option>
+                    <option value="Plateau - Rue du Commerce">Plateau - Rue du Commerce</option>
+                    <option value="Marcory Zone 4 - Rue Pierre et Marie Curie">Marcory Zone 4 - Rue Pierre et Marie Curie</option>
+                    <option value="Yopougon - Cosmos">Yopougon - Cosmos</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-order">Commander via WhatsApp</button>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 La Normande Côte d'Ivoire - Tous droits réservés.</p>
+</footer>
+
+<script>
+    // Catalogue des produits (Modifiez les noms, prix et liens d'images ici)
+    const products = [
+        { id: 1, name: "Sac à main Éclat Doré", category: "Sacs", price: 18000, img: "https://unsplash.com" },
+        { id: 2, name: "Parure Collier & Boucles Perles", category: "Bijoux", price: 12000, img: "https://unsplash.com" },
+        { id: 3, name: "Lunettes de soleil Riviera", category: "Accessoires", price: 8500, img: "https://unsplash.com" },
+        { id: 4, name: "Pochette de soirée Abidjan", category: "Sacs", price: 15000, img: "https://unsplash.com" },
+        { id: 5, name: "Bracelet Jonc Plaqué Or", category: "Bijoux", price: 9500, img: "https://unsplash.com" },
+        { id: 6, name: "Foulard en Soie Imprimé", category: "Accessoires", price: 7000, img: "https://unsplash.com" }
+    ];
+
+    let cart = [];
+
+    // Afficher les produits
+    function displayProducts(category) {
+        const list = document.getElementById('product-list');
+        list.innerHTML = '';
+        const filtered = category === 'Tout' ? products : products.filter(p => p.category === category);
+
+        filtered.forEach(p => {
+            list.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.name}">
+                    <div class="card-body">
+                        <span class="badge">${p.category}</span>
+                        <div class="card-title">${p.name}</div>
+                        <div class="price">${p.price.toLocaleString('fr-FR')} FCFA</div>
+                        <button class="btn-add" onclick="addToCart(${p.id})">Ajouter au panier</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // Filtrer les catégories
+    function filterProducts(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        displayProducts(category);
+    }
+
+    // Ajouter au panier
+    function addToCart(id) {
+        const item = products.find(p => p.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    // Supprimer du panier
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    // Gérer le changement de mode de livraison
+    function handleDeliveryChange() {
+        const mode = document.getElementById('delivery-mode').value;
+        const gpsGroup = document.getElementById('gps-group');
+        const gpsInput = document.getElementById('gps-coords');
+        const relaisGroup = document.getElementById('relais-group');
+
+        if (mode === 'relais') {
+            gpsGroup.style.display = 'none';
+            gpsInput.required = false;
+            relaisGroup.style.display = 'block';
+        } else {
+            gpsGroup.style.display = 'block';
+            gpsInput.required = true;
+            relaisGroup.style.display = 'none';
+        }
+        updateCart();
+    }
+
+    // Mettre à jour l'affichage et les totaux
+    function updateCart() {
+        const cartList = document.getElementById('cart-items');
+        const countSpan = document.getElementById('cart-count');
+        const subtotalSpan = document.getElementById('subtotal-price');
+        const deliverySpan = document.getElementById('delivery-fee');
+        const totalSpan = document.getElementById('cart-total');
+
+        countSpan.innerText = cart.length;
+        cartList.innerHTML = '';
+
+        if (cart.length === 0) {
+            cartList.innerHTML = '<li>Votre panier est vide.</li>';
+            subtotalSpan.innerText = '0';
+            deliverySpan.innerText = '0';
+            totalSpan.innerText = '0';
+            return;
+        }
+
+        let subtotal = 0;
+        cart.forEach((item, index) => {
+            subtotal += item.price;
+            cartList.innerHTML += `
+                <li>
+                    <span>${item.name} - <strong>${item.price.toLocaleString('fr-FR')} FCFA</strong></span>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">X</button>
+                </li>
+            `;
+        });
+
+        const select = document.getElementById('delivery-mode');
+        const fee = parseInt(select.options[select.selectedIndex].getAttribute('data-fee'));
+        const total = subtotal + fee;
+
+        subtotalSpan.innerText = subtotal.toLocaleString('fr-FR');
+        deliverySpan.innerText = fee.toLocaleString('fr-FR');
+        totalSpan.innerText = total.toLocaleString('fr-FR');
+    }
+
+    // Récupérer la position GPS
+    function getLocation() {
+        const gpsInput = document.getElementById('gps-coords');
+        if (!navigator.geolocation) {
+            alert("La géolocalisation n'est pas supportée par votre navigateur.");
+            return;
+        }
+        gpsInput.value = "Recherche de votre position...";
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                gpsInput.value = `https://google.com{lat},${lon}`;
+            },
+            () => {
+                gpsInput.value = "";
+                alert("Impossible d'obtenir votre position. Vérifiez que le GPS est activé.");
+            }
+        );
+    }
+
+    // Envoyer la commande sur WhatsApp
+    function submitOrder(e) {
+        e.preventDefault();
+        if (cart.length === 0) {
+            alert("Votre panier est vide !");
+            return;
+        }
+
+        // ⚠️ REMPLACEZ CE NUMÉRO PAR VOTRE NUMÉRO WHATSAPP (avec indicatif 225, sans le +)
+        const numeroBoutique = "2250700000000"; 
+
+        const name = document.getElementById('client-name').value;
+        const phone = document.getElementById('client-phone').value;
+        const select = document.getElementById('delivery-mode');
+        const modeText = select.options[select.selectedIndex].text;
+        const modeVal = select.value;
+        const gps = document.getElementById('gps-coords').value;
+        const relais = document.getElementById('relais-point').value;
+        const total = document.getElementById('cart-total').innerText;
+
+        let articlesText = cart.map(i => `- ${i.name} (${i.price.toLocaleString('fr-FR')} FCFA)`).join('%0A');
+        let lieuText = modeVal === 'relais' ? `Point de retrait : ${relais}` : `Position GPS : ${gps}`;
+
+        const message = `*NOUVELLE COMMANDE - LA NORMANDE*%0A%0A` +
+                        `*Client :* ${name}%0A` +
+                        `*Tél :* ${phone}%0A%0A` +
+                        `*Articles :*%0A${articlesText}%0A%0A` +
+                        `*Livraison :* ${modeText}%0A` +
+                        `*${lieuText}*%0A%0A` +
+                        `*TOTAL À PAYER : ${total} FCFA*`;
+
+        window.open(`https://wa.me{numeroBoutique}?text=${message}`, '_blank');
+    }
+
+    // Initialisation
+    displayProducts('Tout');
+    updateCart();
+</script>
+
+</body>
+</html>
+
         { id: 1, category: "Sacs", name: "Sac à main Éclat Doré", price: 18000, img: "https://unsplash.com" },
         { id: 2, category: "Bijoux", name: "Parure Bijoux Perles & Or", price: 12500, img: "https://unsplash.com" },
