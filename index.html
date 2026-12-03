@@ -1,1 +1,192 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Normande - Sacs, Bijoux & Accessoires en Côte d'Ivoire</title>
+    <style>
+        :root {
+            --primary: #d4af37;
+            --dark: #1a1a1a;
+            --light: #f9f7f4;
+            --accent: #e67e22;
+            --green: #27ae60;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        header {
+            background-color: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        header h1 { margin: 0; color: var(--primary); font-size: 1.7rem; letter-spacing: 1px; }
+        .cart-btn {
+            background-color: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .hero {
+            background: linear-gradient(90deg, rgba(15,15,15,0.92) 0%, rgba(15,15,15,0.45) 52%, rgba(0,0,0,0) 100%), 
+                        url('mannequin.png') right 20% / cover no-repeat;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding: 3rem 8%;
+            min-height: 430px;
+        }
+        .hero h2 { font-size: 2.5rem; max-width: 520px; margin: 0 0 0.8rem 0; }
+        .hero p { font-size: 1.1rem; max-width: 480px; margin: 0; color: #f0ece1; }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .filters { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .filter-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .filter-btn.active { background: var(--dark); color: var(--primary); border-color: var(--dark); }
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card img { width: 100%; height: 220px; object-fit: cover; }
+        .card-body { padding: 1.2rem; }
+        .badge { font-size: 0.75rem; background: #eee; padding: 0.2rem 0.6rem; border-radius: 4px; text-transform: uppercase; color: #555; }
+        .card-title { font-size: 1.1rem; font-weight: bold; margin: 0.5rem 0; }
+        .price { color: var(--accent); font-weight: bold; font-size: 1.2rem; margin-bottom: 1rem; }
+        .btn-add {
+            width: 100%;
+            background-color: var(--dark);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-add:hover { background-color: var(--primary); color: var(--dark); }
+        .checkout-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-top: 3rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        #cart-items { list-style: none; padding: 0; }
+        #cart-items li { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid #eee; }
+        .remove-btn { background: #e74c3c; color: white; border: none; padding: 0.2rem 0.6rem; border-radius: 4px; cursor: pointer; margin-left: 10px; }
+        .totals-box { background: #fdfbf7; padding: 1rem; border-radius: 8px; border: 1px solid #eee; margin: 1rem 0 1.5rem; }
+        .totals-box p { margin: 0.4rem 0; display: flex; justify-content: space-between; }
+        .grand-total { font-size: 1.25rem; font-weight: bold; color: var(--dark); border-top: 1px solid #ddd; padding-top: 0.5rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-weight: bold; margin-bottom: 0.4rem; }
+        input, select { width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+        .gps-btn { background-color: var(--green); color: white; border: none; padding: 0.8rem 1rem; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1rem; }
+        .gps-btn:disabled { background-color: #95a5a6; cursor: not-allowed; }
+        .submit-order { background-color: var(--primary); color: var(--dark); border: none; padding: 1rem; width: 100%; font-size: 1.1rem; font-weight: bold; border-radius: 5px; cursor: pointer; margin-top: 1rem; }
+        footer { background: var(--dark); color: #aaa; text-align: center; padding: 2rem 1rem; margin-top: 4rem; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>La Normande</h1>
+    <button class="cart-btn" onclick="document.getElementById('checkout').scrollIntoView({behavior: 'smooth'})">
+        🛒 Panier (<span id="cart-count">0</span>)
+    </button>
+</header>
+
+<div class="hero">
+    <h2>L'élégance féminine en Côte d'Ivoire</h2>
+    <p>Sacs à main, bijoux raffinés et accessoires tendance livrés partout en Côte d'Ivoire.</p>
+</div>
+
+<div class="container">
+    <h2>Nos Collections</h2>
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterProducts('Tout', this)">Tout voir</button>
+        <button class="filter-btn" onclick="filterProducts('Sacs', this)">Sacs</button>
+        <button class="filter-btn" onclick="filterProducts('Bijoux', this)">Bijoux</button>
+        <button class="filter-btn" onclick="filterProducts('Accessoires', this)">Accessoires</button>
+    </div>
+    <div class="products" id="product-list"></div>
+
+    <div class="checkout-section" id="checkout">
+        <h2>Finaliser votre commande</h2>
+        <ul id="cart-items"><li>Votre panier est vide.</li></ul>
+        <div class="totals-box">
+            <p><span>Sous-total articles :</span> <span><span id="subtotal-price">0</span> FCFA</span></p>
+            <p><span>Frais de livraison :</span> <span><span id="delivery-fee">0</span> FCFA</span></p>
+            <p class="grand-total"><span>Total à payer :</span> <span><span id="cart-total">0</span> FCFA</span></p>
+        </div>
+
+        <form id="order-form" onsubmit="submitOrder(event)">
+            <div class="form-group">
+                <label>Nom et Prénom</label>
+                <input type="text" id="client-name" placeholder="Ex: Aya Kouassi" required>
+            </div>
+            <div class="form-group">
+                <label>Numéro de téléphone (WhatsApp / Appel)</label>
+                <input type="tel" id="client-phone" placeholder="Ex: 07 00 00 00 00" required>
+            </div>
+            <div class="form-group">
+                <label>Mode de livraison</label>
+                <select id="delivery-mode" onchange="handleDeliveryChange()">
+                    <option value="abidjan" data-fee="1500">Livraison à domicile - Abidjan par GPS (1 500 FCFA)</option>
+                    <option value="interieur" data-fee="3000">Livraison Intérieur du pays par GPS / Gare (3 000 FCFA)</option>
+                    <option value="relais" data-fee="0">Retrait en Point de livraison (Gratuit - 0 FCFA)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="gps-group">
+                <label>Position GPS précise pour le livreur</label>
+                <button type="button" class="gps-btn" id="btn-gps" onclick="getLocation()">📍 Détecter ma position GPS actuelle</button>
+                
+                <div id="gps-preview" style="display:none; background:#eef9f1; border:1px solid #27ae60; padding:0.9rem; border-radius:6px; margin-top:0.6rem; font-size:0.92rem;">
+                    <div style="font-weight:bold; color:#1e8449; margin-bottom:0.3rem;">✅ Position enregistrée !</div>
+                    <div id="gps-details" style="color:#333; margin-bottom:0.5rem;"></div>
+                    <a id="gps-map-link" href="#" target="_blank" style="display:inline-block; background:#27ae60; color:white; padding:0.4rem 0.8rem; border-radius:4px; text-decoration:none; font-size:0.85rem; font-weight:bold;">🗺️ Vérifier mon point sur Google Maps</a>
+                </div>
+
+                <input type="text" id="gps-coords" placeholder="Ou collez ici un lien Google Maps si vous commandez pour un proche" style="margin-top:0.6rem;" required>
+                <input type="text" id="gps-landmark" placeholder="Quartier et repères (Ex: Cocody Angré, près de la pharmacie, portail noir)" style="margin-top:0.6rem;" required>
+            </div>
+
+            <div class="form-group" id="relais-group" style="display:none;">
+                <label>Choisir votre point de retrait</label>
+                <select id="relais-point">
+                    <option value="Cocody Angré - 8ème Tranche">Cocody Angré - 8ème Tranche</option>
+                    <option value="Plateau - Rue du Commerce">Plateau - Rue du Commerce</option>
+                    <option value="Marcory Zone 4 - Rue Pierre et Marie Curie">Marcory Zone 4 - Rue Pierre et Marie Curie</option>
+                    <option value="Yopougon - Cosmos">Yopougon - Cosmos</option>
+                </select>
+            </div>
+
