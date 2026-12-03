@@ -152,11 +152,12 @@
 
         <form id="order-form" onsubmit="submitOrder(event)">
             <div class="form-group">
-                <label>Nom et Prénom</label>
-                <input type="text" id="client-name" placeholder="Ex: Aya Kouassi" required>
+                           <div class="form-group" id="gps-group">
+                <label>Position GPS précise pour le livreur</label>
+                <input type="text" id="gps-coords" placeholder="Cliquez sur le bouton vert pour détecter votre position" readonly required>
+                <button type="button" class="gps-btn" onclick="getLocation()">📍 Détecter et partager ma position GPS</button>
             </div>
-            <div class="form-group">
-                <label>Numéro de téléphone (WhatsApp / Appel)</label>
+
                 <input type="tel" id="client-phone" placeholder="Ex: 07 00 00 00 00" required>
             </div>
             <div class="form-group">
@@ -259,19 +260,23 @@
         const mode = document.getElementById('delivery-mode').value;
         const gpsGroup = document.getElementById('gps-group');
         const gpsInput = document.getElementById('gps-coords');
+        const gpsLandmark = document.getElementById('gps-landmark');
         const relaisGroup = document.getElementById('relais-group');
 
         if (mode === 'relais') {
             gpsGroup.style.display = 'none';
             gpsInput.required = false;
+            gpsLandmark.required = false;
             relaisGroup.style.display = 'block';
         } else {
             gpsGroup.style.display = 'block';
             gpsInput.required = true;
+            gpsLandmark.required = true;
             relaisGroup.style.display = 'none';
         }
         updateCart();
     }
+
 
     function handlePaymentChange() {
         const method = document.getElementById('payment-method').value;
