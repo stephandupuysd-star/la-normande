@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -165,7 +164,6 @@
                     <option value="relais" data-fee="0">Retrait en Point de livraison (Gratuit - 0 FCFA)</option>
                 </select>
             </div>
-
             <div class="form-group" id="gps-group">
                 <label>Position GPS précise pour le livreur</label>
                 <button type="button" class="gps-btn" id="btn-gps" onclick="getLocation()">📍 Détecter ma position GPS actuelle</button>
@@ -189,4 +187,252 @@
                     <option value="Yopougon - Cosmos">Yopougon - Cosmos</option>
                 </select>
             </div>
+
+            <div class="form-group">
+                <label>Moyen de paiement</label>
+                <select id="payment-method" onchange="handlePaymentChange()">
+                    <option value="livraison">Paiement en espèces à la livraison</option>
+                    <option value="Wave">Wave Côte d'Ivoire</option>
+                    <option value="Orange Money">Orange Money</option>
+                    <option value="MTN Moov">MTN Moov / Moov Money</option>
+                </select>
+            </div>
+
+            <div id="mobile-money-box" style="display:none; background:#eef9f1; border:1px solid #27ae60; padding:1rem; border-radius:8px; margin-bottom:1.2rem; font-size:0.95rem;">
+                <p style="margin:0 0 0.5rem 0; font-weight:bold; color:#1e8449;">📲 Instructions de paiement Mobile Money :</p>
+                <p id="mm-instructions" style="margin:0;"></p>
+            </div>
+
+            <button type="submit" class="submit-order">Commander via WhatsApp</button>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 La Normande Côte d'Ivoire - Tous droits réservés.</p>
+</footer>
+
+<script>
+    const products = [
+        { id: 1, name: "Sac à main Éclat Doré", category: "Sacs", price: 18000, img: "https://unsplash.com" },
+        { id: 2, name: "Parure Collier & Boucles Perles", category: "Bijoux", price: 12000, img: "https://unsplash.com" },
+        { id: 3, name: "Lunettes de soleil Riviera", category: "Accessoires", price: 8500, img: "https://unsplash.com" },
+        { id: 4, name: "Pochette de soirée Abidjan", category: "Sacs", price: 15000, img: "https://unsplash.com" },
+        { id: 5, name: "Bracelet Jonc Plaqué Or", category: "Bijoux", price: 9500, img: "https://unsplash.com" },
+        { id: 6, name: "Foulard en Soie Imprimé", category: "Accessoires", price: 7000, img: "https://unsplash.com" }
+    ];
+
+    let cart = [];
+
+    function displayProducts(category) {
+        const list = document.getElementById('product-list');
+        list.innerHTML = '';
+        const filtered = category === 'Tout' ? products : products.filter(p => p.category === category);
+
+        filtered.forEach(p => {
+            list.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.name}">
+                    <div class="card-body">
+                        <span class="badge">${p.category}</span>
+                        <div class="card-title">${p.name}</div>
+                        <div class="price">${p.price.toLocaleString('fr-FR')} FCFA</div>
+                        <button class="btn-add" onclick="addToCart(${p.id})">Ajouter au panier</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function filterProducts(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        displayProducts(category);
+    }
+
+    function addToCart(id) {
+        const item = products.find(p => p.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    function handleDeliveryChange() {
+        const mode = document.getElementById('delivery-mode').value;
+        const gpsGroup = document.getElementById('gps-group');
+        const gpsInput = document.getElementById('gps-coords');
+        const gpsLandmark = document.getElementById('gps-landmark');
+        const relaisGroup = document.getElementById('relais-group');
+
+        if (mode === 'relais') {
+            gpsGroup.style.display = 'none';
+            gpsInput.required = false;
+            gpsLandmark.required = false;
+            relaisGroup.style.display = 'block';
+        } else {
+            gpsGroup.style.display = 'block';
+            gpsInput.required = true;
+            gpsLandmark.required = true;
+            relaisGroup.style.display = 'none';
+        }
+        updateCart();
+    }
+
+    function handlePaymentChange() {
+        const method = document.getElementById('payment-method').value;
+        const box = document.getElementById('mobile-money-box');
+        const text = document.getElementById('mm-instructions');
+
+        const numeros = {
+            "Wave": "07 00 00 00 01 (Nom : La Normande)",
+            "Orange Money": "07 00 00 00 02 (Nom : La Normande)",
+            "MTN Moov": "05 00 00 00 03 / 01 00 00 00 04"
+        };
+
+        if (method === 'livraison') {
+            box.style.display = 'none';
+        } else {
+            box.style.display = 'block';
+            text.innerHTML = `Effectuez votre dépôt <strong>${method}</strong> au <strong>${numeros[method]}</strong>, puis cliquez sur le bouton ci-dessous pour envoyer votre commande et votre capture d'écran sur WhatsApp.`;
+        }
+    }
+
+    function updateCart() {
+        const cartList = document.getElementById('cart-items');
+        const countSpan = document.getElementById('cart-count');
+        const subtotalSpan = document.getElementById('subtotal-price');
+        const deliverySpan = document.getElementById('delivery-fee');
+        const totalSpan = document.getElementById('cart-total');
+
+        countSpan.innerText = cart.length;
+        cartList.innerHTML = '';
+
+        if (cart.length === 0) {
+            cartList.innerHTML = '<li>Votre panier est vide.</li>';
+            subtotalSpan.innerText = '0';
+            deliverySpan.innerText = '0';
+            totalSpan.innerText = '0';
+            return;
+        }
+
+        let subtotal = 0;
+        cart.forEach((item, index) => {
+            subtotal += item.price;
+            cartList.innerHTML += `
+                <li>
+                    <span>${item.name} - <strong>${item.price.toLocaleString('fr-FR')} FCFA</strong></span>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">X</button>
+                </li>
+            `;
+        });
+
+        const select = document.getElementById('delivery-mode');
+        const fee = parseInt(select.options[select.selectedIndex].getAttribute('data-fee'));
+        const total = subtotal + fee;
+
+        subtotalSpan.innerText = subtotal.toLocaleString('fr-FR');
+        deliverySpan.innerText = fee.toLocaleString('fr-FR');
+        totalSpan.innerText = total.toLocaleString('fr-FR');
+    }
+
+    function getLocation() {
+        const btn = document.getElementById('btn-gps');
+        const gpsInput = document.getElementById('gps-coords');
+        const preview = document.getElementById('gps-preview');
+        const details = document.getElementById('gps-details');
+        const mapLink = document.getElementById('gps-map-link');
+
+        if (!navigator.geolocation) {
+            alert("La géolocalisation n'est pas supportée. Vous pouvez coller un lien Google Maps manuellement.");
+            return;
+        }
+
+        btn.innerText = "⏳ Recherche du signal GPS en cours...";
+        btn.disabled = true;
+
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const lat = position.coords.latitude.toFixed(6);
+                const lon = position.coords.longitude.toFixed(6);
+                const accuracy = Math.round(position.coords.accuracy);
+                const googleMapsUrl = "https://google.com" + lat + "," + lon;
+
+
+                gpsInput.value = googleMapsUrl;
+                mapLink.href = googleMapsUrl;
+                preview.style.display = 'block';
+                btn.innerText = "🔄 Actualiser ma position GPS";
+                btn.disabled = false;
+
+                details.innerHTML = `Coordonnées : <strong>${lat}, ${lon}</strong> (Précision : ~${accuracy} m)<br><span id="gps-address">Recherche du quartier...</span>`;
+
+                try {
+                    const res = await fetch("https://openstreetmap.org" + lat + "&lon=" + lon);
+
+                                        const data = await res.json();
+                    if (data && data.display_name) {
+                        const shortAddr = data.display_name.split(',').slice(0, 3).join(',');
+                        document.getElementById('gps-address').innerHTML = `Zone détectée : <strong>${shortAddr}</strong>`;
+                    }
+                } catch (err) {
+                    document.getElementById('gps-address').innerText = "";
+                }
+            },
+            (error) => {
+                btn.innerText = "📍 Détecter ma position GPS actuelle";
+                btn.disabled = false;
+                alert("Impossible d'obtenir le GPS automatique. Activez la localisation sur votre téléphone ou collez un lien Google Maps dans le champ ci-dessous.");
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+    }
+
+    function submitOrder(e) {
+        e.preventDefault();
+        if (cart.length === 0) {
+            alert("Votre panier est vide !");
+            return;
+        }
+
+        const numeroBoutique = "2250700000000";
+
+        const name = document.getElementById('client-name').value;
+        const phone = document.getElementById('client-phone').value;
+        const select = document.getElementById('delivery-mode');
+        const modeText = select.options[select.selectedIndex].text;
+        const modeVal = select.value;
+        const gps = document.getElementById('gps-coords').value;
+        const landmark = document.getElementById('gps-landmark').value;
+        const relais = document.getElementById('relais-point').value;
+        const paymentSelect = document.getElementById('payment-method');
+        const paymentText = paymentSelect.options[paymentSelect.selectedIndex].text;
+        const total = document.getElementById('cart-total').innerText;
+
+        let articlesText = cart.map(i => `- ${i.name} (${i.price.toLocaleString('fr-FR')} FCFA)`).join('%0A');
+        let lieuText = modeVal === 'relais' 
+            ? `*Point de retrait :* ${relais}` 
+            : `*Position GPS :* ${gps}%0A*Repères :* ${landmark}`;
+
+        const message = `*NOUVELLE COMMANDE - LA NORMANDE*%0A%0A` +
+                        `*Client :* ${name}%0A` +
+                        `*Tél :* ${phone}%0A%0A` +
+                        `*Articles :*%0A${articlesText}%0A%0A` +
+                        `*Livraison :* ${modeText}%0A` +
+                        `${lieuText}%0A` +
+                        `*Paiement :* ${paymentText}%0A%0A` +
+                        `*TOTAL À PAYER : ${total} FCFA*`;
+
+        window.open("https://wa.me" + numeroBoutique + "?text=" + message, '_blank');
+    }
+
+    displayProducts('Tout');
+    updateCart();
+</script>
+
+</body>
+</html>
 
