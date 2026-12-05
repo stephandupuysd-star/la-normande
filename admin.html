@@ -398,11 +398,33 @@
         document.getElementById('contact-phone').value = '';
         document.getElementById('contact-note').value = '';
     }
-
     async function deleteItem(colName, id) {
         if (confirm("Supprimer cet élément ?")) {
+            await db.collection(colName).doc(id).delete();
+        }
+    }
+
+    function exportCSV() {
+        let csv = "Date;Type;Detail;Paiement;Montant (FCFA)\n";
+        operationsCache.forEach(op => {
+            csv += `${op.date};${op.type};${op.desc};${op.method};${op.type === 'vente' ? op.amount : -op.amount}\n`;
+        });
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "comptabilite_la_normande.csv";
+        link.click();
+    }
+
+    if (sessionStorage.getItem('ln_auth') === '1') {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-app').style.display = 'block';
+        initFirebase();
+    }
 </script>
 </body>
 </html>
+
+  
 
 
