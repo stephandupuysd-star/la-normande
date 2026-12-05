@@ -213,31 +213,73 @@
 </footer>
 
 <script>
-    const products = [
-        { id: 1, name: "Sac à main Éclat Doré", category: "Sacs", price: 18000, img: "https://unsplash.com" },
-        { id: 2, name: "Parure Collier & Boucles Perles", category: "Bijoux", price: 12000, img: "https://unsplash.com" },
-        { id: 3, name: "Lunettes de soleil Riviera", category: "Accessoires", price: 8500, img: "https://unsplash.com" },
-        { id: 4, name: "Pochette de soirée Abidjan", category: "Sacs", price: 15000, img: "https://unsplash.com" },
-        { id: 5, name: "Bracelet Jonc Plaqué Or", category: "Bijoux", price: 9500, img: "https://unsplash.com" },
-        { id: 6, name: "Foulard en Soie Imprimé", category: "Accessoires", price: 7000, img: "https://unsplash.com" }
-    ];
-
+    let products = [];
+    let currentCategory = 'Tout';
     let cart = [];
 
+    function loadScript(url) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = url;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    async function initStoreFirebase() {
+        const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+        await loadScript(base + "firebase-app-compat.js");
+        await loadScript(base + "firebase-firestore-compat.js");
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
+            authDomain: "la-normande." + "firebaseapp.com",
+            projectId: "la-normande",
+            storageBucket: "la-normande.firebasestorage.app",
+            messagingSenderId: "858330010886",
+            appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Écoute en temps réel des articles et stocks ajoutés dans admin.html
+        db.collection("products").orderBy("name").onSnapshot((snapshot) => {
+            products = [];
+            snapshot.forEach((docSnap) => {
+                products.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            displayProducts(currentCategory);
+        });
+    }
+
     function displayProducts(category) {
+        currentCategory = category;
         const list = document.getElementById('product-list');
         list.innerHTML = '';
+
+        if (products.length === 0) {
+            list.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#666;">Chargement de nos collections en cours...</p>';
+            return;
+        }
+
         const filtered = category === 'Tout' ? products : products.filter(p => p.category === category);
 
         filtered.forEach(p => {
+            const isOutOfStock = Number(p.stock) <= 0;
+            const btnHtml = isOutOfStock
+                ? `<button class="btn-add" style="background:#95a5a6; cursor:not-allowed;" disabled>Rupture de stock</button>`
+                : `<button class="btn-add" onclick="addToCart('${p.id}')">Ajouter au panier</button>`;
+
             list.innerHTML += `
                 <div class="card">
-                    <img src="${p.img}" alt="${p.name}">
+                    <img src="${p.img || 'mannequin.png'}" alt="${p.name}">
                     <div class="card-body">
                         <span class="badge">${p.category}</span>
                         <div class="card-title">${p.name}</div>
-                        <div class="price">${p.price.toLocaleString('fr-FR')} FCFA</div>
-                        <button class="btn-add" onclick="addToCart(${p.id})">Ajouter au panier</button>
+                        <div class="price">${Number(p.price).toLocaleString('fr-FR')} FCFA</div>
+                        ${btnHtml}
                     </div>
                 </div>
             `;
@@ -252,10 +294,15 @@
 
     function addToCart(id) {
         const item = products.find(p => p.id === id);
+        if (!item) return;
+        const inCartCount = cart.filter(c => c.id === id).length;
+        if (inCartCount >= Number(item.stock)) {
+            alert("Stock maximum atteint pour cet article (" + item.stock + " disponible(s)).");
+            return;
+        }
         cart.push(item);
         updateCart();
     }
-
     function removeFromCart(index) {
         cart.splice(index, 1);
         updateCart();
@@ -426,10 +473,10 @@
                         `*Paiement :* ${paymentText}%0A%0A` +
                         `*TOTAL À PAYER : ${total} FCFA*`;
 
-        window.open("https://wa.me" + numeroBoutique + "?text=" + message, '_blank');
+        window.open("https://wa.me/" + numeroBoutique + "?text=" + message, '_blank');
     }
 
-    displayProducts('Tout');
+    initStoreFirebase();
     updateCart();
 </script>
 
