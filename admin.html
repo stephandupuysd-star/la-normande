@@ -193,27 +193,27 @@
         </div>
     </div>
 </div>
-<script type="module">
-   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-   import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, increment } from ;"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+<script>
     const firebaseConfig = {
         apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
-        authDomain:"la-normande.firebaseapp.com" ,
+        authDomain: "https://firebaseapp.com",
         projectId: "la-normande",
         storageBucket: "la-normande.firebasestorage.app",
         messagingSenderId: "858330010886",
         appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
     let productsCache = [];
     let operationsCache = [];
 
-    window.checkPass = function() {
-        const val = document.getElementById('admin-pass').value;
+    function checkPass() {
+        const val = document.getElementById('admin-pass').value.trim();
         if (val === "cherbourabi2026!") {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('admin-app').style.display = 'block';
@@ -222,23 +222,23 @@
         } else {
             document.getElementById('login-err').style.display = 'block';
         }
-    };
+    }
 
     if (sessionStorage.getItem('ln_auth') === '1') {
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('admin-app').style.display = 'block';
     }
 
-    window.switchTab = function(tabName, btn) {
+    function switchTab(tabName, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('tab-' + tabName).classList.add('active');
-    };
+    }
 
     function startListeners() {
-        // 1. Écoute temps réel des Produits / Stocks
-        onSnapshot(query(collection(db, "products"), orderBy("name")), (snapshot) => {
+        // 1. Stocks & Catalogue
+        db.collection("products").orderBy("name").onSnapshot((snapshot) => {
             productsCache = [];
             const tbody = document.getElementById('stocks-table');
             const select = document.getElementById('op-product');
@@ -269,8 +269,8 @@
             });
         });
 
-        // 2. Écoute temps réel de la Comptabilité
-        onSnapshot(query(collection(db, "operations"), orderBy("timestamp", "desc")), (snapshot) => {
+        // 2. Comptabilité
+        db.collection("operations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
             operationsCache = [];
             const tbody = document.getElementById('compta-table');
             tbody.innerHTML = '';
@@ -303,8 +303,8 @@
             netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
         });
 
-        // 3. Écoute temps réel des Contacts
-        onSnapshot(query(collection(db, "contacts"), orderBy("name")), (snapshot) => {
+        // 3. Contacts
+        db.collection("contacts").orderBy("name").onSnapshot((snapshot) => {
             const list = document.getElementById('contacts-list');
             list.innerHTML = '';
             snapshot.forEach((docSnap) => {
@@ -318,8 +318,7 @@
                         </div>
                         <div style="display:flex; gap:0.4rem;">
                             <a href="tel:${cleanPhone}" class="btn btn-blue btn-sm" style="text-decoration:none;">📞 Appeler</a>
-               <a href="https://wa.me{cleanPhone}" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
-
+                            <a href="https://wa.me{cleanPhone}" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
                             <button class="btn btn-red btn-sm" onclick="deleteItem('contacts', '${c.id}')">🗑️</button>
                         </div>
                     </div>
@@ -330,7 +329,7 @@
 
     if (sessionStorage.getItem('ln_auth') === '1') startListeners();
 
-    window.addProduct = async function() {
+    async function addProduct() {
         const name = document.getElementById('prod-name').value.trim();
         const category = document.getElementById('prod-cat').value;
         const price = Number(document.getElementById('prod-price').value);
@@ -338,25 +337,25 @@
         const img = document.getElementById('prod-img').value.trim() || "mannequin.png";
 
         if (!name || !price) return alert("Indique au moins le nom et le prix !");
-        await addDoc(collection(db, "products"), { name, category, price, stock, img });
+        await db.collection("products").add({ name, category, price, stock, img });
         document.getElementById('prod-name').value = '';
         document.getElementById('prod-price').value = '';
         document.getElementById('prod-stock').value = '';
         document.getElementById('prod-img').value = '';
-    };
+    }
 
-    window.changeStock = async function(id, delta) {
+    async function changeStock(id, delta) {
         const item = productsCache.find(p => p.id === id);
         if (item && item.stock + delta < 0) return;
-        await updateDoc(doc(db, "products", id), { stock: increment(delta) });
-    };
+        await db.collection("products").doc(id).update({ stock: firebase.firestore.FieldValue.increment(delta) });
+    }
 
-    window.toggleProductSelect = function() {
+    function toggleProductSelect() {
         const type = document.getElementById('op-type').value;
         document.getElementById('op-product').style.display = type === 'vente' ? 'block' : 'none';
-    };
+    }
 
-    window.addOperation = async function() {
+    async function addOperation() {
         const type = document.getElementById('op-type').value;
         const prodSelect = document.getElementById('op-product');
         const prodId = prodSelect.value;
@@ -368,26 +367,37 @@
             const opt = prodSelect.options[prodSelect.selectedIndex];
             if (!desc) desc = "Vente : " + opt.getAttribute('data-name');
             if (!amount) amount = Number(opt.getAttribute('data-price'));
-            await updateDoc(doc(db, "products", prodId), { stock: increment(-1) });
+            await db.collection("products").doc(prodId).update({ stock: firebase.firestore.FieldValue.increment(-1) });
         }
 
         if (!desc || !amount) return alert("Indique le détail et le montant !");
         const date = new Date().toLocaleDateString('fr-FR');
-        await addDoc(collection(db, "operations"), { type, desc, amount, method, date, timestamp: Date.now() });
+        await db.collection("operations").add({ type, desc, amount, method, date, timestamp: Date.now() });
         document.getElementById('op-desc').value = '';
         document.getElementById('op-amount').value = '';
         prodSelect.value = '';
-    };
+    }
 
-    window.addContact = async function() {
+    async function addContact() {
         const name = document.getElementById('contact-name').value.trim();
         const role = document.getElementById('contact-role').value;
         const phone = document.getElementById('contact-phone').value.trim();
         const note = document.getElementById('contact-note').value.trim();
         if (!name || !phone) return alert("Indique le nom et le numéro !");
-        await addDoc(collection(db, "contacts"), { name, role, phone, note });
+        await db.collection("contacts").add({ name, role, phone, note });
         document.getElementById('contact-name').value = '';
         document.getElementById('contact-phone').value = '';
         document.getElementById('contact-note').value = '';
-    };
+    }
 
+    async function deleteItem(colName, id) {
+        if (confirm("Supprimer cet élément ?")) {
+            await db.collection(colName).doc(id).delete();
+        }
+    }
+
+    function exportCSV() {
+        let csv = "Date;Type;Detail;Paiement;Montant (FCFA)\n";
+</script>
+</body>
+</html>
