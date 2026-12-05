@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - La Normande</title>
+    <style>
+        :root {
+            --primary: #d4af37;
+            --dark: #1a1a1a;
+            --light: #f4f1ea;
+            --green: #27ae60;
+            --red: #e74c3c;
+            --blue: #2980b9;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: var(--light); color: var(--dark); }
+        #login-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background: var(--dark); color: white; padding: 1rem; text-align: center; }
+        .login-box { background: #262626; padding: 2rem; border-radius: 12px; border: 1px solid var(--primary); width: 100%; max-width: 350px; }
+        .login-box h2 { color: var(--primary); margin-top: 0; }
+        .login-box input { width: 100%; padding: 0.9rem; margin: 1rem 0; border-radius: 6px; border: none; font-size: 1rem; box-sizing: border-box; text-align: center; }
+        .btn { background: var(--primary); color: var(--dark); border: none; padding: 0.8rem 1.2rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+        .btn-full { width: 100%; }
+        .btn-green { background: var(--green); color: white; }
+        .btn-red { background: var(--red); color: white; }
+        .btn-blue { background: var(--blue); color: white; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+        header { background: var(--dark); color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { margin: 0; color: var(--primary); font-size: 1.3rem; }
+        .tabs { display: flex; background: #2c2c2c; overflow-x: auto; }
+        .tab-btn { flex: 1; background: none; border: none; color: #ccc; padding: 1rem; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #1a1a1a; }
+        .container { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: white; padding: 1.2rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+        input, select { width: 100%; padding: 0.7rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-box { background: white; padding: 1rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 4px solid var(--primary); }
+        .stat-val { font-size: 1.4rem; font-weight: bold; margin-top: 0.4rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 0.7rem 0.5rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f9f7f4; }
+        .badge-low { background: #fdecea; color: var(--red); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+        .badge-ok { background: #eafaf1; color: var(--green); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+        .contact-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 0.5rem; }
+        .sync-status { font-size: 0.8rem; color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-box">
+        <h2>🔒 La Normande</h2>
+        <p style="font-size:0.9rem; color:#ccc;">Espace Gestion Privé</p>
+        <input type="password" id="admin-pass" placeholder="Code d'accès" onkeyup="if(event.key==='Enter') checkPass()">
+        <button class="btn btn-full" onclick="checkPass()">Déverrouiller</button>
+        <p id="login-err" style="color:#e74c3c; font-size:0.85rem; display:none; margin-top:0.8rem;">Code incorrect.</p>
+    </div>
+</div>
+<div id="admin-app" style="display:none;">
+    <header>
+        <div>
+            <h1>La Normande — Gestion</h1>
+            <span class="sync-status" id="sync-indicator">🟢 Synchronisation temps réel active</span>
+        </div>
+        <a href="index.html" target="_blank" style="color:var(--primary); text-decoration:none; font-size:0.9rem; font-weight:bold;">Voir le site ↗</a>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('stocks', this)">📦 Stocks & Catalogue</button>
+        <button class="tab-btn" onclick="switchTab('compta', this)">💰 Comptabilité</button>
+        <button class="tab-btn" onclick="switchTab('contacts', this)">📞 Contacts Utiles</button>
+    </div>
+
+    <div class="container">
+        <!-- ONGLET 1 : STOCKS -->
+        <div id="tab-stocks" class="section active">
+            <div class="card">
+                <h3 style="margin-top:0;">➕ Ajouter un article au catalogue</h3>
+                <div class="grid-form">
+                    <input type="text" id="prod-name" placeholder="Nom de l'article (Ex: Sac Éclat Doré)">
+                    <select id="prod-cat">
+                        <option value="Sacs">Sacs</option>
+                        <option value="Bijoux">Bijoux</option>
+                        <option value="Accessoires">Accessoires</option>
+                    </select>
+                    <input type="number" id="prod-price" placeholder="Prix de vente (FCFA)">
+                    <input type="number" id="prod-stock" placeholder="Quantité en stock">
+                    <input type="text" id="prod-img" placeholder="Lien photo (ou nom fichier ex: sac1.jpg)">
+                </div>
+                <button class="btn btn-green" onclick="addProduct()">Enregistrer l'article</button>
+            </div>
+
+            <div class="card" style="overflow-x:auto;">
+                <h3 style="margin-top:0;">📋 État des stocks en direct</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Catégorie</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stocks-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ONGLET 2 : COMPTABILITÉ -->
+        <div id="tab-compta" class="section">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div style="font-size:0.85rem; color:#666;">Chiffre d'Affaires</div>
+                    <div class="stat-val" style="color:var(--green);" id="stat-ca">0 FCFA</div>
+                </div>
+                <div class="stat-box">
+                    <div style="font-size:0.85rem; color:#666;">Dépenses & Livraisons</div>
+                    <div class="stat-val" style="color:var(--red);" id="stat-dep">0 FCFA</div>
+                </div>
+                <div class="stat-box">
+                    <div style="font-size:0.85rem; color:#666;">Bénéfice Net</div>
+                    <div class="stat-val" id="stat-net">0 FCFA</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0;">📝 Enregistrer une opération</h3>
+                <div class="grid-form">
+                    <select id="op-type" onchange="toggleProductSelect()">
+                        <option value="vente">✅ Vente client (+)</option>
+                        <option value="depense">❌ Dépense / Livraison / Achat (-)</option>
+                    </select>
+                    <select id="op-product">
+                        <option value="">-- Vente libre (sans déduire de stock) --</option>
+                    </select>
+                    <input type="text" id="op-desc" placeholder="Détail (Ex: Vente Aya / Livraison Cocody)">
+                    <input type="number" id="op-amount" placeholder="Montant (FCFA)">
+                    <select id="op-method">
+                        <option value="Espèces">Espèces</option>
+                        <option value="Wave">Wave</option>
+                        <option value="Orange Money">Orange Money</option>
+                        <option value="MTN / Moov">MTN / Moov</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+                    <button class="btn btn-green" onclick="addOperation()">Valider l'opération</button>
+                    <button class="btn btn-blue" onclick="exportCSV()">📥 Exporter en Excel (CSV)</button>
+                </div>
+            </div>
+
+            <div class="card" style="overflow-x:auto;">
+                <h3 style="margin-top:0;">📊 Historique des mouvements</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Détail</th>
+                            <th>Paiement</th>
+                            <th>Montant</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="compta-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ONGLET 3 : CONTACTS UTILES -->
+        <div id="tab-contacts" class="section">
+            <div class="card">
+                <h3 style="margin-top:0;">➕ Ajouter un contact (Livreur, Fournisseur, Relais)</h3>
+                <div class="grid-form">
+                    <input type="text" id="contact-name" placeholder="Nom (Ex: Koné Livreur Cocody)">
+                    <select id="contact-role">
+                        <option value="Livreur">🏍️ Livreur</option>
+                        <option value="Fournisseur">📦 Fournisseur</option>
+                        <option value="Point Relais">📍 Point Relais</option>
+                        <option value="Autre">👤 Autre</option>
+                    </select>
+                    <input type="tel" id="contact-phone" placeholder="Numéro (Ex: 2250700000000)">
+                    <input type="text" id="contact-note" placeholder="Zone / Note (Ex: Yopougon - 1500F)">
+                </div>
+                <button class="btn btn-green" onclick="addContact()">Ajouter au répertoire</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0;">📒 Répertoire de la boutique</h3>
+                <div id="contacts-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, increment } from "https://gstatic.com";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
+        authDomain: "https://firebaseapp.com",
+        projectId: "la-normande",
+        storageBucket: "la-normande.firebasestorage.app",
+        messagingSenderId: "858330010886",
+        appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let productsCache = [];
+    let operationsCache = [];
+
+    window.checkPass = function() {
+        const val = document.getElementById('admin-pass').value;
+        if (val === "cherbourabi2026!") {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-app').style.display = 'block';
+            sessionStorage.setItem('ln_auth', '1');
+            startListeners();
+        } else {
+            document.getElementById('login-err').style.display = 'block';
+        }
+    };
+
+    if (sessionStorage.getItem('ln_auth') === '1') {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-app').style.display = 'block';
+    }
+
+    window.switchTab = function(tabName, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + tabName).classList.add('active');
+    };
+
+    function startListeners() {
+        // 1. Écoute temps réel des Produits / Stocks
+        onSnapshot(query(collection(db, "products"), orderBy("name")), (snapshot) => {
+            productsCache = [];
+            const tbody = document.getElementById('stocks-table');
+            const select = document.getElementById('op-product');
+            tbody.innerHTML = '';
+            select.innerHTML = '<option value="">-- Vente libre (sans déduire de stock) --</option>';
+
+            snapshot.forEach((docSnap) => {
+                const p = { id: docSnap.id, ...docSnap.data() };
+                productsCache.push(p);
+                const stockBadge = p.stock <= 2 
+                    ? `<span class="badge-low">${p.stock} (Faible)</span>` 
+                    : `<span class="badge-ok">${p.stock}</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td>${p.category}</td>
+                        <td>${Number(p.price).toLocaleString('fr-FR')} F</td>
+                        <td>${stockBadge}</td>
+                        <td style="white-space:nowrap;">
+                            <button class="btn btn-sm" onclick="changeStock('${p.id}', -1)">-</button>
+                            <button class="btn btn-sm" onclick="changeStock('${p.id}', 1)">+</button>
+                            <button class="btn btn-red btn-sm" onclick="deleteItem('products', '${p.id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+                select.innerHTML += `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (${p.price} F - Stock: ${p.stock})</option>`;
+            });
+        });
+
+        // 2. Écoute temps réel de la Comptabilité
+        onSnapshot(query(collection(db, "operations"), orderBy("timestamp", "desc")), (snapshot) => {
+            operationsCache = [];
+            const tbody = document.getElementById('compta-table');
+            tbody.innerHTML = '';
+            let ca = 0, dep = 0;
+
+            snapshot.forEach((docSnap) => {
+                const op = { id: docSnap.id, ...docSnap.data() };
+                operationsCache.push(op);
+                const amt = Number(op.amount);
+                if (op.type === 'vente') ca += amt; else dep += amt;
+
+                const color = op.type === 'vente' ? 'var(--green)' : 'var(--red)';
+                const sign = op.type === 'vente' ? '+' : '-';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${op.date}</td>
+                        <td>${op.desc}</td>
+                        <td>${op.method}</td>
+                        <td style="color:${color}; font-weight:bold;">${sign}${amt.toLocaleString('fr-FR')} F</td>
+                        <td><button class="btn btn-red btn-sm" onclick="deleteItem('operations', '${op.id}')">X</button></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('stat-ca').innerText = ca.toLocaleString('fr-FR') + " FCFA";
+            document.getElementById('stat-dep').innerText = dep.toLocaleString('fr-FR') + " FCFA";
+            const net = ca - dep;
+            const netEl = document.getElementById('stat-net');
+            netEl.innerText = net.toLocaleString('fr-FR') + " FCFA";
+            netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+        });
+
+        // 3. Écoute temps réel des Contacts
+        onSnapshot(query(collection(db, "contacts"), orderBy("name")), (snapshot) => {
+            const list = document.getElementById('contacts-list');
+            list.innerHTML = '';
+            snapshot.forEach((docSnap) => {
+                const c = { id: docSnap.id, ...docSnap.data() };
+                const cleanPhone = String(c.phone).replace(/\s+/g, '');
+                list.innerHTML += `
+                    <div class="contact-item">
+                        <div>
+                            <strong>${c.name}</strong> <span style="font-size:0.8rem; background:#eee; padding:2px 6px; border-radius:4px;">${c.role}</span><br>
+                            <span style="font-size:0.85rem; color:#666;">${c.phone} ${c.note ? '• ' + c.note : ''}</span>
+                        </div>
+                        <div style="display:flex; gap:0.4rem;">
+                            <a href="tel:${cleanPhone}" class="btn btn-blue btn-sm" style="text-decoration:none;">📞 Appeler</a>
+                            <a href="https://wa.me{cleanPhone}" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
+                            <button class="btn btn-red btn-sm" onclick="deleteItem('contacts', '${c.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    }
+
+    if (sessionStorage.getItem('ln_auth') === '1') startListeners();
+
+    window.addProduct = async function() {
+        const name = document.getElementById('prod-name').value.trim();
+        const category = document.getElementById('prod-cat').value;
+        const price = Number(document.getElementById('prod-price').value);
+        const stock = Number(document.getElementById('prod-stock').value);
+        const img = document.getElementById('prod-img').value.trim() || "mannequin.png";
+
+        if (!name || !price) return alert("Indique au moins le nom et le prix !");
+        await addDoc(collection(db, "products"), { name, category, price, stock, img });
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-price').value = '';
+        document.getElementById('prod-stock').value = '';
+        document.getElementById('prod-img').value = '';
+    };
+
+    window.changeStock = async function(id, delta) {
+        const item = productsCache.find(p => p.id === id);
+        if (item && item.stock + delta < 0) return;
+        await updateDoc(doc(db, "products", id), { stock: increment(delta) });
+    };
+
+    window.toggleProductSelect = function() {
+        const type = document.getElementById('op-type').value;
+        document.getElementById('op-product').style.display = type === 'vente' ? 'block' : 'none';
+    };
+
+    window.addOperation = async function() {
+        const type = document.getElementById('op-type').value;
+        const prodSelect = document.getElementById('op-product');
+        const prodId = prodSelect.value;
+        let desc = document.getElementById('op-desc').value.trim();
+        let amount = Number(document.getElementById('op-amount').value);
+        const method = document.getElementById('op-method').value;
+
+        if (type === 'vente' && prodId) {
+            const opt = prodSelect.options[prodSelect.selectedIndex];
+            if (!desc) desc = "Vente : " + opt.getAttribute('data-name');
+            if (!amount) amount = Number(opt.getAttribute('data-price'));
+            await updateDoc(doc(db, "products", prodId), { stock: increment(-1) });
+        }
+
+        if (!desc || !amount) return alert("Indique le détail et le montant !");
+        const date = new Date().toLocaleDateString('fr-FR');
+        await addDoc(collection(db, "operations"), { type, desc, amount, method, date, timestamp: Date.now() });
+        document.getElementById('op-desc').value = '';
+        document.getElementById('op-amount').value = '';
+        prodSelect.value = '';
+    };
+
+    window.addContact = async function() {
+        const name = document.getElementById('contact-name').value.trim();
+        const role = document.getElementById('contact-role').value;
+        const phone = document.getElementById('contact-phone').value.trim();
+        const note = document.getElementById('contact-note').value.trim();
+        if (!name || !phone) return alert("Indique le nom et le numéro !");
+        await addDoc(collection(db, "contacts"), { name, role, phone, note });
+        document.getElementById('contact-name').value = '';
+        document.getElementById('contact-phone').value = '';
+        document.getElementById('contact-note').value = '';
+    };
+
