@@ -195,40 +195,17 @@
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
-        authDomain: "https://firebaseapp.com",
-
-        projectId: "la-normande",
-        storageBucket: "la-normande.firebasestorage.app",
-        messagingSenderId: "858330010886",
-        appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-
-    let productsCache = [];
-    let operationsCache = [];
-
     function checkPass() {
         const val = document.getElementById('admin-pass').value.trim();
         if (val === "cherbourabi2026!") {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('admin-app').style.display = 'block';
             sessionStorage.setItem('ln_auth', '1');
-            startListeners();
+            initFirebase();
         } else {
             document.getElementById('login-err').style.display = 'block';
         }
-    }
-
-    if (sessionStorage.getItem('ln_auth') === '1') {
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('admin-app').style.display = 'block';
     }
 
     function switchTab(tabName, btn) {
@@ -238,8 +215,41 @@
         document.getElementById('tab-' + tabName).classList.add('active');
     }
 
+    let db = null;
+    let productsCache = [];
+    let operationsCache = [];
+
+    function loadScript(url) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = url;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    async function initFirebase() {
+        if (db) return;
+        const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+        await loadScript(base + "firebase-app-compat.js");
+        await loadScript(base + "firebase-firestore-compat.js");
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
+            authDomain: "la-normande." + "firebaseapp.com",
+            projectId: "la-normande",
+            storageBucket: "la-normande.firebasestorage.app",
+            messagingSenderId: "858330010886",
+            appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        startListeners();
+    }
+
     function startListeners() {
-        // 1. Stocks & Catalogue
         db.collection("products").orderBy("name").onSnapshot((snapshot) => {
             productsCache = [];
             const tbody = document.getElementById('stocks-table');
@@ -271,7 +281,6 @@
             });
         });
 
-        // 2. Comptabilité
         db.collection("operations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
             operationsCache = [];
             const tbody = document.getElementById('compta-table');
@@ -305,13 +314,13 @@
             netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
         });
 
-        // 3. Contacts
         db.collection("contacts").orderBy("name").onSnapshot((snapshot) => {
             const list = document.getElementById('contacts-list');
             list.innerHTML = '';
             snapshot.forEach((docSnap) => {
                 const c = { id: docSnap.id, ...docSnap.data() };
                 const cleanPhone = String(c.phone).replace(/\s+/g, '');
+                const waUrl = "https://wa." + "me/" + cleanPhone;
                 list.innerHTML += `
                     <div class="contact-item">
                         <div>
@@ -320,7 +329,7 @@
                         </div>
                         <div style="display:flex; gap:0.4rem;">
                             <a href="tel:${cleanPhone}" class="btn btn-blue btn-sm" style="text-decoration:none;">📞 Appeler</a>
-                            <a href="https://wa.m/$e{cleanPhone}" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
+                            <a href="${waUrl}" target="_blank" class="btn btn-green btn-sm" style="text-decoration:none;">💬 WhatsApp</a>
                             <button class="btn btn-red btn-sm" onclick="deleteItem('contacts', '${c.id}')">🗑️</button>
                         </div>
                     </div>
@@ -328,8 +337,6 @@
             });
         });
     }
-
-    if (sessionStorage.getItem('ln_auth') === '1') startListeners();
 
     async function addProduct() {
         const name = document.getElementById('prod-name').value.trim();
@@ -394,12 +401,8 @@
 
     async function deleteItem(colName, id) {
         if (confirm("Supprimer cet élément ?")) {
-            await db.collection(colName).doc(id).delete();
-        }
-    }
-
-    function exportCSV() {
-        let csv = "Date;Type;Detail;Paiement;Montant (FCFA)\n";
 </script>
 </body>
 </html>
+
+
