@@ -77,7 +77,9 @@
         <!-- ONGLET 1 : STOCKS -->
         <div id="tab-stocks" class="section active">
             <div class="card">
-                <h3 style="margin-top:0;">➕ Ajouter un article au catalogue</h3>
+             <h3 style="margin-top:0;">📋 État des stocks en direct</h3>
+                <input type="text" id="admin-stock-search" placeholder="🔍 Filtrer un article par nom ou catégorie..." oninput="renderAdminStocks()" style="margin-bottom:1rem; background:#f9f7f4;">
+
                 <div class="grid-form">
                     <input type="text" id="prod-name" placeholder="Nom de l'article (Ex: Sac Éclat Doré)">
                     <select id="prod-cat">
@@ -250,36 +252,50 @@
     }
 
     function startListeners() {
-        db.collection("products").orderBy("name").onSnapshot((snapshot) => {
+              db.collection("products").orderBy("name").onSnapshot((snapshot) => {
             productsCache = [];
-            const tbody = document.getElementById('stocks-table');
             const select = document.getElementById('op-product');
-            tbody.innerHTML = '';
             select.innerHTML = '<option value="">-- Vente libre (sans déduire de stock) --</option>';
 
             snapshot.forEach((docSnap) => {
                 const p = { id: docSnap.id, ...docSnap.data() };
                 productsCache.push(p);
-                const stockBadge = p.stock <= 2 
-                    ? `<span class="badge-low">${p.stock} (Faible)</span>` 
-                    : `<span class="badge-ok">${p.stock}</span>`;
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td><strong>${p.name}</strong></td>
-                        <td>${p.category}</td>
-                        <td>${Number(p.price).toLocaleString('fr-FR')} F</td>
-                        <td>${stockBadge}</td>
-                        <td style="white-space:nowrap;">
-                            <button class="btn btn-sm" onclick="changeStock('${p.id}', -1)">-</button>
-                            <button class="btn btn-sm" onclick="changeStock('${p.id}', 1)">+</button>
-                            <button class="btn btn-red btn-sm" onclick="deleteItem('products', '${p.id}')">🗑️</button>
-                        </td>
-                    </tr>
-                `;
                 select.innerHTML += `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (${p.price} F - Stock: ${p.stock})</option>`;
             });
+
+            renderAdminStocks();
+        });    function renderAdminStocks() {
+        const tbody = document.getElementById('stocks-table');
+        const searchEl = document.getElementById('admin-stock-search');
+        const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
+        tbody.innerHTML = '';
+
+        const filtered = q === '' 
+            ? productsCache 
+            : productsCache.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+
+        filtered.forEach((p) => {
+            const stockBadge = p.stock <= 2 
+                ? `<span class="badge-low">${p.stock} (Faible)</span>` 
+                : `<span class="badge-ok">${p.stock}</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.category}</td>
+                    <td>${Number(p.price).toLocaleString('fr-FR')} F</td>
+                    <td>${stockBadge}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="changeStock('${p.id}', -1)">-</button>
+                        <button class="btn btn-sm" onclick="changeStock('${p.id}', 1)">+</button>
+                        <button class="btn btn-red btn-sm" onclick="deleteItem('products', '${p.id}')">🗑️</button>
+                    </td>
+                </tr>
+            `;
         });
+    }
+
+
 
         db.collection("operations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
             operationsCache = [];
