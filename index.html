@@ -168,14 +168,24 @@
                 <label>Numéro de téléphone (WhatsApp / Appel)</label>
                 <input type="tel" id="client-phone" placeholder="Ex: 07 00 00 00 00" required>
             </div>
+            
             <div class="form-group">
                 <label>Mode de livraison</label>
                 <select id="delivery-mode" onchange="handleDeliveryChange()">
-                    <option value="abidjan" data-fee="1500">Livraison à domicile - Abidjan par GPS (1 500 FCFA)</option>
-                    <option value="interieur" data-fee="3000">Livraison Intérieur du pays par GPS / Gare (3 000 FCFA)</option>
+                    <option value="abidjan" data-fee="0">Livraison à domicile - Abidjan par GPS (Tarif variable selon distance)</option>
+                    <option value="interieur" data-fee="0">Livraison Intérieur du pays par GPS / Gare (Tarif variable selon volume/distance)</option>
                     <option value="relais" data-fee="0">Retrait en Point de livraison (Gratuit - 0 FCFA)</option>
                 </select>
             </div>
+
+            <div class="form-group" id="speed-group">
+                <label>Rapidité de livraison souhaitée</label>
+                <select id="delivery-speed">
+                    <option value="Standard (24h à 48h)">🚚 Livraison Standard (24h à 48h)</option>
+                    <option value="Express (Même jour / Urgent)">⚡ Livraison Express (Même jour / Urgent)</option>
+                </select>
+            </div>
+
             <div class="form-group" id="gps-group">
                 <label>Position GPS précise pour le livreur</label>
                 <button type="button" class="gps-btn" id="btn-gps" onclick="getLocation()">📍 Détecter ma position GPS actuelle</button>
@@ -358,19 +368,22 @@
         updateCart();
     }
 
-    function handleDeliveryChange() {
+        function handleDeliveryChange() {
         const mode = document.getElementById('delivery-mode').value;
+        const speedGroup = document.getElementById('speed-group');
         const gpsGroup = document.getElementById('gps-group');
         const gpsInput = document.getElementById('gps-coords');
         const gpsLandmark = document.getElementById('gps-landmark');
         const relaisGroup = document.getElementById('relais-group');
 
         if (mode === 'relais') {
+            if (speedGroup) speedGroup.style.display = 'none';
             gpsGroup.style.display = 'none';
             gpsInput.required = false;
             gpsLandmark.required = false;
             relaisGroup.style.display = 'block';
         } else {
+            if (speedGroup) speedGroup.style.display = 'block';
             gpsGroup.style.display = 'block';
             gpsInput.required = true;
             gpsLandmark.required = true;
@@ -404,6 +417,7 @@
         const subtotalSpan = document.getElementById('subtotal-price');
         const deliverySpan = document.getElementById('delivery-fee');
         const totalSpan = document.getElementById('cart-total');
+        const modeVal = document.getElementById('delivery-mode').value;
 
         countSpan.innerText = cart.length;
         cartList.innerHTML = '';
@@ -411,29 +425,25 @@
         if (cart.length === 0) {
             cartList.innerHTML = '<li>Votre panier est vide.</li>';
             subtotalSpan.innerText = '0';
-            deliverySpan.innerText = '0';
+            if (deliverySpan) deliverySpan.innerText = modeVal === 'relais' ? 'Gratuit (0 FCFA)' : 'Variable (confirmé sur WhatsApp)';
             totalSpan.innerText = '0';
             return;
         }
 
         let subtotal = 0;
         cart.forEach((item, index) => {
-            subtotal += item.price;
+            subtotal += Number(item.price);
             cartList.innerHTML += `
                 <li>
-                    <span>${item.name} - <strong>${item.price.toLocaleString('fr-FR')} FCFA</strong></span>
+                    <span>${item.name} - <strong>${Number(item.price).toLocaleString('fr-FR')} FCFA</strong></span>
                     <button class="remove-btn" onclick="removeFromCart(${index})">X</button>
                 </li>
             `;
         });
 
-        const select = document.getElementById('delivery-mode');
-        const fee = parseInt(select.options[select.selectedIndex].getAttribute('data-fee'));
-        const total = subtotal + fee;
-
         subtotalSpan.innerText = subtotal.toLocaleString('fr-FR');
-        deliverySpan.innerText = fee.toLocaleString('fr-FR');
-        totalSpan.innerText = total.toLocaleString('fr-FR');
+        if (deliverySpan) deliverySpan.innerText = modeVal === 'relais' ? 'Gratuit (0 FCFA)' : 'Variable (confirmé sur WhatsApp)';
+        totalSpan.innerText = subtotal.toLocaleString('fr-FR');
     }
 
     function getLocation() {
@@ -456,8 +466,7 @@
                 const lat = position.coords.latitude.toFixed(6);
                 const lon = position.coords.longitude.toFixed(6);
                 const accuracy = Math.round(position.coords.accuracy);
-                const googleMapsUrl = "https://google.com" + lat + "," + lon;
-
+                const googleMapsUrl = "https://www.google." + "com/maps?q=" + lat + "," + lon;
 
                 gpsInput.value = googleMapsUrl;
                 mapLink.href = googleMapsUrl;
@@ -468,9 +477,8 @@
                 details.innerHTML = `Coordonnées : <strong>${lat}, ${lon}</strong> (Précision : ~${accuracy} m)<br><span id="gps-address">Recherche du quartier...</span>`;
 
                 try {
-                    const res = await fetch("https://openstreetmap.org" + lat + "&lon=" + lon);
-
-                                        const data = await res.json();
+                    const res = await fetch("https://nominatim.openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lon);
+                    const data = await res.json();
                     if (data && data.display_name) {
                         const shortAddr = data.display_name.split(',').slice(0, 3).join(',');
                         document.getElementById('gps-address').innerHTML = `Zone détectée : <strong>${shortAddr}</strong>`;
@@ -502,6 +510,8 @@
         const select = document.getElementById('delivery-mode');
         const modeText = select.options[select.selectedIndex].text;
         const modeVal = select.value;
+        const speedEl = document.getElementById('delivery-speed');
+        const speed = speedEl ? speedEl.value : 'Standard';
         const gps = document.getElementById('gps-coords').value;
         const landmark = document.getElementById('gps-landmark').value;
         const relais = document.getElementById('relais-point').value;
@@ -509,10 +519,10 @@
         const paymentText = paymentSelect.options[paymentSelect.selectedIndex].text;
         const total = document.getElementById('cart-total').innerText;
 
-        let articlesText = cart.map(i => `- ${i.name} (${i.price.toLocaleString('fr-FR')} FCFA)`).join('%0A');
+        let articlesText = cart.map(i => `- ${i.name} (${Number(i.price).toLocaleString('fr-FR')} FCFA)`).join('%0A');
         let lieuText = modeVal === 'relais' 
             ? `*Point de retrait :* ${relais}` 
-            : `*Position GPS :* ${gps}%0A*Repères :* ${landmark}`;
+            : `*Rapidité :* ${speed}%0A*Position GPS :* ${gps}%0A*Repères :* ${landmark}`;
 
         const message = `*NOUVELLE COMMANDE - LA NORMANDE*%0A%0A` +
                         `*Client :* ${name}%0A` +
@@ -521,9 +531,11 @@
                         `*Livraison :* ${modeText}%0A` +
                         `${lieuText}%0A` +
                         `*Paiement :* ${paymentText}%0A%0A` +
-                        `*TOTAL À PAYER : ${total} FCFA*`;
+                        `*TOTAL ARTICLES : ${total} FCFA*%0A` +
+                        `*Frais de livraison :* ${modeVal === 'relais' ? 'Gratuit (0 FCFA)' : 'À confirmer selon distance, volume et urgence'}`;
 
-        window.open("https://wa.me/" + numeroBoutique + "?text=" + message, '_blank');
+        const waBase = "https://wa." + "me/";
+        window.open(waBase + numeroBoutique + "?text=" + message, '_blank');
     }
 
     initStoreFirebase();
@@ -532,4 +544,3 @@
 
 </body>
 </html>
-
