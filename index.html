@@ -76,7 +76,8 @@
             flex-direction: column;
             justify-content: space-between;
         }
-        .card img { width: 100%; height: 220px; object-fit: cover; }
+                .card img { width: 100%; height: 240px; object-fit: contain; background-color: #f8f6f2; padding: 0.5rem; box-sizing: border-box; }
+
         .card-body { padding: 1.2rem; }
         .badge { font-size: 0.75rem; background: #eee; padding: 0.2rem 0.6rem; border-radius: 4px; text-transform: uppercase; color: #555; }
         .card-title { font-size: 1.1rem; font-weight: bold; margin: 0.5rem 0; }
@@ -130,13 +131,24 @@
 
 <div class="container">
     <h2>Nos Collections</h2>
+       <div style="margin-bottom: 1rem;">
+        <input type="text" id="search-input" placeholder="🔍 Rechercher un sac, un bijou, une couleur..." oninput="handleSearch()" style="width:100%; padding:0.8rem 1rem; border-radius:25px; border:1px solid #ccc; font-size:1rem; background:white;">
+    </div>
+
     <div class="filters">
         <button class="filter-btn active" onclick="filterProducts('Tout', this)">Tout voir</button>
         <button class="filter-btn" onclick="filterProducts('Sacs', this)">Sacs</button>
         <button class="filter-btn" onclick="filterProducts('Bijoux', this)">Bijoux</button>
         <button class="filter-btn" onclick="filterProducts('Accessoires', this)">Accessoires</button>
     </div>
+
     <div class="products" id="product-list"></div>
+
+    <div id="load-more-box" style="text-align:center; margin-top:2rem; display:none;">
+        <button type="button" onclick="loadMoreProducts()" style="background:var(--dark); color:var(--primary); border:2px solid var(--primary); padding:0.8rem 2rem; border-radius:25px; font-weight:bold; font-size:1rem; cursor:pointer;">
+            ➕ Voir plus d'articles (<span id="remaining-count">0</span> restants)
+        </button>
+    </div>
 
     <div class="checkout-section" id="checkout">
         <h2>Finaliser votre commande</h2>
@@ -212,61 +224,63 @@
     <p>&copy; 2026 La Normande Côte d'Ivoire - Tous droits réservés.</p>
 </footer>
 
-<script>
+<script>   
     let products = [];
     let currentCategory = 'Tout';
+    let searchQuery = '';
+    let visibleLimit = 12; // Nombre d'articles affichés au départ
     let cart = [];
 
-    function loadScript(url) {
-        return new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = url;
-            s.onload = resolve;
-            s.onerror = reject;
-            document.head.appendChild(s);
-        });
+    function handleSearch() {
+        searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+        visibleLimit = 12;
+        displayProducts(currentCategory);
     }
 
-    async function initStoreFirebase() {
-        const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-        await loadScript(base + "firebase-app-compat.js");
-        await loadScript(base + "firebase-firestore-compat.js");
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
-            authDomain: "la-normande." + "firebaseapp.com",
-            projectId: "la-normande",
-            storageBucket: "la-normande.firebasestorage.app",
-            messagingSenderId: "858330010886",
-            appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        // Écoute en temps réel des articles et stocks ajoutés dans admin.html
-        db.collection("products").orderBy("name").onSnapshot((snapshot) => {
-            products = [];
-            snapshot.forEach((docSnap) => {
-                products.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            displayProducts(currentCategory);
-        });
+    function loadMoreProducts() {
+        visibleLimit += 12;
+        displayProducts(currentCategory);
     }
 
     function displayProducts(category) {
         currentCategory = category;
         const list = document.getElementById('product-list');
+        const loadMoreBox = document.getElementById('load-more-box');
         list.innerHTML = '';
 
         if (products.length === 0) {
             list.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#666;">Chargement de nos collections en cours...</p>';
+            loadMoreBox.style.display = 'none';
             return;
         }
 
-        const filtered = category === 'Tout' ? products : products.filter(p => p.category === category);
+        // Filtrage par catégorie + barre de recherche
+        let filtered = category === 'Tout' ? products : products.filter(p => p.category === category);
+        if (searchQuery !== '') {
+            filtered = filtered.filter(p => 
+                p.name.toLowerCase().includes(searchQuery) || 
+                p.category.toLowerCase().includes(searchQuery)
+            );
+        }
 
-        filtered.forEach(p => {
+        if (filtered.length === 0) {
+            list.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#666;">Aucun article ne correspond à votre recherche.</p>';
+            loadMoreBox.style.display = 'none';
+            return;
+        }
+
+        // Découpage par lots de 12 articles
+        const toShow = filtered.slice(0, visibleLimit);
+        const remaining = filtered.length - toShow.length;
+
+        if (remaining > 0) {
+            loadMoreBox.style.display = 'block';
+            document.getElementById('remaining-count').innerText = remaining;
+        } else {
+            loadMoreBox.style.display = 'none';
+        }
+
+        toShow.forEach(p => {
             const isOutOfStock = Number(p.stock) <= 0;
             const btnHtml = isOutOfStock
                 ? `<button class="btn-add" style="background:#95a5a6; cursor:not-allowed;" disabled>Rupture de stock</button>`
@@ -289,6 +303,7 @@
     function filterProducts(category, btn) {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        visibleLimit = 12;
         displayProducts(category);
     }
 
