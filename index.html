@@ -230,9 +230,27 @@
     </div>
 </div>
 
-<footer>
-    <p>&copy; 2026 La Normande Côte d'Ivoire - Tous droits réservés.</p>
+<footer style="background: #1a1a1a; color: white; text-align: center; padding: 2.5rem 1rem; margin-top: 3rem; border-top: 3px solid #d4af37;">
+    <h3 style="color: #d4af37; margin-top: 0;">✨ La Normande</h3>
+    <p style="font-size: 0.9rem; color: #ccc; max-width: 450px; margin: 0 auto 1.2rem;">
+        Partagez notre catalogue avec vos proches ou faites scanner ce QR Code :
+    </p>
+
+    <div style="background: white; display: inline-block; padding: 10px; border-radius: 12px; border: 2px solid #d4af37; margin-bottom: 1rem;">
+        <img id="shop-qr" src="" alt="QR Code La Normande" style="width: 140px; height: 140px; display: block;">
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+        <button type="button" onclick="shareShop()" style="background: #d4af37; color: #1a1a1a; border: none; padding: 0.7rem 1.5rem; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 0.95rem;">
+            📲 Partager la boutique
+        </button>
+    </div>
+
+    <p style="font-size: 0.8rem; color: #888; margin: 0;">
+        © 2026 La Normande — Sacs, Bijoux & Accessoires • Livraison Abidjan & Intérieur
+    </p>
 </footer>
+
 
 <script>   
     let products = [];
@@ -540,7 +558,29 @@
 
     initStoreFirebase();
     updateCart();
-</script>
 
+    // Génération automatique du QR Code de la boutique et bouton de partage
+    (function setupQrAndShare() {
+        const shopUrl = window.location.origin + window.location.pathname;
+        const qrImg = document.getElementById('shop-qr');
+        if (qrImg) {
+            qrImg.src = "https://api.qrserver." + "com/v1/create-qr-code/?size=200x200&color=1a1a1a&data=" + encodeURIComponent(shopUrl);
+        }
+    })();
+
+    function shareShop() {
+        const shopUrl = window.location.origin + window.location.pathname;
+        if (navigator.share) {
+            navigator.share({
+                title: 'La Normande - Boutique en ligne',
+                text: 'Découvrez les sacs, bijoux et accessoires de La Normande :',
+                url: shopUrl
+            }).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(shopUrl);
+            alert("Lien de la boutique copié ! Vous pouvez le coller dans WhatsApp.");
+        }
+    }
+</script>
 </body>
 </html>
