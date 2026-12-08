@@ -464,6 +464,9 @@
         totalSpan.innerText = subtotal.toLocaleString('fr-FR');
     }
 
+    
+       let gpsWatchId = null;
+
     function getLocation() {
         const btn = document.getElementById('btn-gps');
         const gpsInput = document.getElementById('gps-coords');
@@ -476,43 +479,94 @@
             return;
         }
 
-        btn.innerText = "⏳ Recherche du signal GPS en cours...";
+        if (gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+        }
+
+        btn.innerText = "🛰️ Calibrage satellite en cours (4 sec)...";
         btn.disabled = true;
 
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const lat = position.coords.latitude.toFixed(6);
-                const lon = position.coords.longitude.toFixed(6);
-                const accuracy = Math.round(position.coords.accuracy);
-                const googleMapsUrl = "https://www.google." + "com/maps?q=" + lat + "," + lon;
+        let bestPosition = null;
+        let finished = false;
 
-                gpsInput.value = googleMapsUrl;
-                mapLink.href = googleMapsUrl;
-                preview.style.display = 'block';
-                btn.innerText = "🔄 Actualiser ma position GPS";
+        async function finalizeGps(position) {
+            if (finished) return;
+            finished = true;
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+
+            const lat = position.coords.latitude.toFixed(6);
+            const lon = position.coords.longitude.toFixed(6);
+            const accuracy = Math.round(position.coords.accuracy);
+            const googleMapsUrl = "https://www.google." + "com/maps?q=" + lat + "," + lon;
+
+            gpsInput.value = googleMapsUrl;
+            mapLink.href = googleMapsUrl;
+            preview.style.display = 'block';
+            btn.innerText = "🔄 Actualiser ma position GPS";
+            btn.disabled = false;
+
+            const qualityBadge = accuracy <= 30 
+                ? `<span style="color:#27ae60; font-weight:bold;">✅ Haute précision (~${accuracy} m)</span>`
+                : `<span style="color:#e67e22; font-weight:bold;">⚠️ Précision moyenne (~${accuracy} m — précisez bien vos repères)</span>`;
+
+            details.innerHTML = `Coordonnées : <strong>${lat}, ${lon}</strong><br>${qualityBadge}<br><span id="gps-address">Recherche du quartier...</span>`;
+
+            try {
+                const res = await fetch("https://nominatim.openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lon);
+                const data = await res.json();
+                if (data && data.display_name) {
+                    const shortAddr = data.display_name.split(',').slice(0, 3).join(',');
+                    document.getElementById('gps-address').innerHTML = `Zone détectée : <strong>${shortAddr}</strong>`;
+                }
+            } catch (err) {
+                document.getElementById('gps-address').innerText = "";
+            }
+        }
+
+        // Arrêt automatique après 4 secondes avec la meilleure mesure obtenue
+        const timer = setTimeout(() => {
+            if (bestPosition) {
+                finalizeGps(bestPosition);
+            } else {
+                finished = true;
+                if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+                btn.innerText = "📍 Détecter ma position GPS actuelle";
                 btn.disabled = false;
+                alert("Signal GPS trop faible. Activez la localisation sur votre téléphone ou collez un lien Google Maps.");
+            }
+        }, 4000);
 
-                details.innerHTML = `Coordonnées : <strong>${lat}, ${lon}</strong> (Précision : ~${accuracy} m)<br><span id="gps-address">Recherche du quartier...</span>`;
-
-                try {
-                    const res = await fetch("https://nominatim.openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lon);
-                    const data = await res.json();
-                    if (data && data.display_name) {
-                        const shortAddr = data.display_name.split(',').slice(0, 3).join(',');
-                        document.getElementById('gps-address').innerHTML = `Zone détectée : <strong>${shortAddr}</strong>`;
-                    }
-                } catch (err) {
-                    document.getElementById('gps-address').innerText = "";
+        gpsWatchId = navigator.geolocation.watchPosition(
+            (position) => {
+                // On conserve toujours la mesure avec la plus petite marge d'erreur
+                if (!bestPosition || position.coords.accuracy < bestPosition.coords.accuracy) {
+                    bestPosition = position;
+                }
+                // Si la précision atteint déjà 25 m ou moins, on valide immédiatement
+                if (position.coords.accuracy <= 25) {
+                    clearTimeout(timer);
+                    finalizeGps(position);
                 }
             },
             (error) => {
-                btn.innerText = "📍 Détecter ma position GPS actuelle";
-                btn.disabled = false;
-                alert("Impossible d'obtenir le GPS automatique. Activez la localisation sur votre téléphone ou collez un lien Google Maps dans le champ ci-dessous.");
+                clearTimeout(timer);
+                if (!finished) {
+                    finished = true;
+                    btn.innerText = "📍 Détecter ma position GPS actuelle";
+                    btn.disabled = false;
+                    alert("Impossible d'obtenir le GPS. Vérifiez que la localisation est activée sur votre téléphone.");
+                }
             },
-            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
     }
+
+        
+  
 
     function submitOrder(e) {
         e.preventDefault();
