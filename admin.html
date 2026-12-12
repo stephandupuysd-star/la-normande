@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - La Normande</title>
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin LN">
+    <link rel="icon" type="image/png" href="icons/admin-icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/admin-icon.png">
     <style>
         :root {
             --primary: #d4af37;
@@ -58,6 +64,7 @@
         <p id="login-err" style="color:#e74c3c; font-size:0.85rem; display:none; margin-top:0.8rem;">Code incorrect.</p>
     </div>
 </div>
+
 <div id="admin-app" style="display:none;">
     <header>
         <div>
@@ -74,10 +81,9 @@
     </div>
 
     <div class="container">
-        <!-- ONGLET 1 : STOCKS -->
         <div id="tab-stocks" class="section active">
             <div class="card">
-             <h3 style="margin-top:0;">📋 État des stocks en direct</h3>
+                <h3 style="margin-top:0;">➕ Ajouter un article</h3>
                 <input type="text" id="admin-stock-search" placeholder="🔍 Filtrer un article par nom ou catégorie..." oninput="renderAdminStocks()" style="margin-bottom:1rem; background:#f9f7f4;">
 
                 <div class="grid-form">
@@ -111,7 +117,6 @@
             </div>
         </div>
 
-        <!-- ONGLET 2 : COMPTABILITÉ -->
         <div id="tab-compta" class="section">
             <div class="stats-grid">
                 <div class="stat-box">
@@ -170,7 +175,6 @@
             </div>
         </div>
 
-        <!-- ONGLET 3 : CONTACTS UTILES -->
         <div id="tab-contacts" class="section">
             <div class="card">
                 <h3 style="margin-top:0;">➕ Ajouter un contact (Livreur, Fournisseur, Relais)</h3>
@@ -195,9 +199,14 @@
         </div>
     </div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+    let db = null;
+    let productsCache = [];
+    let operationsCache = [];
+
     function checkPass() {
         const val = document.getElementById('admin-pass').value.trim();
         if (val === "cherbourabi2026!") {
@@ -217,12 +226,13 @@
         document.getElementById('tab-' + tabName).classList.add('active');
     }
 
-    let db = null;
-    let productsCache = [];
-    let operationsCache = [];
-
     function loadScript(url) {
         return new Promise((resolve, reject) => {
+            const existing = document.querySelector(`script[src="${url}"]`);
+            if (existing) {
+                resolve();
+                return;
+            }
             const s = document.createElement('script');
             s.src = url;
             s.onload = resolve;
@@ -233,57 +243,50 @@
 
     async function initFirebase() {
         if (db) return;
-        const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+        const base = "https://www.gstatic.com/firebasejs/10.12.2/";
         await loadScript(base + "firebase-app-compat.js");
         await loadScript(base + "firebase-firestore-compat.js");
 
         const firebaseConfig = {
             apiKey: "AIzaSyB8_gr32UL_rTK6ejJOZ6oxf5CPog5haOM",
-            authDomain: "la-normande." + "firebaseapp.com",
+            authDomain: "la-normande.firebaseapp.com",
             projectId: "la-normande",
             storageBucket: "la-normande.firebasestorage.app",
             messagingSenderId: "858330010886",
             appId: "1:858330010886:web:bfd110fc8324ddbd4dfa87"
         };
 
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
         db = firebase.firestore();
         startListeners();
     }
 
-    function startListeners() {
-              db.collection("products").orderBy("name").onSnapshot((snapshot) => {
-            productsCache = [];
-            const select = document.getElementById('op-product');
-            select.innerHTML = '<option value="">-- Vente libre (sans déduire de stock) --</option>';
-
-            snapshot.forEach((docSnap) => {
-                const p = { id: docSnap.id, ...docSnap.data() };
-                productsCache.push(p);
-                select.innerHTML += `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (${p.price} F - Stock: ${p.stock})</option>`;
-            });
-
-            renderAdminStocks();
-        });    function renderAdminStocks() {
+    function renderAdminStocks() {
         const tbody = document.getElementById('stocks-table');
         const searchEl = document.getElementById('admin-stock-search');
         const q = searchEl ? searchEl.value.toLowerCase().trim() : '';
         tbody.innerHTML = '';
 
-        const filtered = q === '' 
-            ? productsCache 
-            : productsCache.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+        const filtered = q === ''
+            ? productsCache
+            : productsCache.filter(p =>
+                String(p.name || '').toLowerCase().includes(q) ||
+                String(p.category || '').toLowerCase().includes(q)
+            );
 
         filtered.forEach((p) => {
-            const stockBadge = p.stock <= 2 
-                ? `<span class="badge-low">${p.stock} (Faible)</span>` 
-                : `<span class="badge-ok">${p.stock}</span>`;
+            const stockVal = Number(p.stock || 0);
+            const stockBadge = stockVal <= 2
+                ? `<span class="badge-low">${stockVal} (Faible)</span>`
+                : `<span class="badge-ok">${stockVal}</span>`;
 
             tbody.innerHTML += `
                 <tr>
                     <td><strong>${p.name}</strong></td>
                     <td>${p.category}</td>
-                    <td>${Number(p.price).toLocaleString('fr-FR')} F</td>
+                    <td>${Number(p.price || 0).toLocaleString('fr-FR')} F</td>
                     <td>${stockBadge}</td>
                     <td style="white-space:nowrap;">
                         <button class="btn btn-sm" onclick="changeStock('${p.id}', -1)">-</button>
@@ -295,7 +298,20 @@
         });
     }
 
+    function startListeners() {
+        db.collection("products").orderBy("name").onSnapshot((snapshot) => {
+            productsCache = [];
+            const select = document.getElementById('op-product');
+            select.innerHTML = '<option value="">-- Vente libre (sans déduire de stock) --</option>';
 
+            snapshot.forEach((docSnap) => {
+                const p = { id: docSnap.id, ...docSnap.data() };
+                productsCache.push(p);
+                select.innerHTML += `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (${p.price} F - Stock: ${p.stock})</option>`;
+            });
+
+            renderAdminStocks();
+        });
 
         db.collection("operations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
             operationsCache = [];
@@ -306,7 +322,7 @@
             snapshot.forEach((docSnap) => {
                 const op = { id: docSnap.id, ...docSnap.data() };
                 operationsCache.push(op);
-                const amt = Number(op.amount);
+                const amt = Number(op.amount || 0);
                 if (op.type === 'vente') ca += amt; else dep += amt;
 
                 const color = op.type === 'vente' ? 'var(--green)' : 'var(--red)';
@@ -335,8 +351,8 @@
             list.innerHTML = '';
             snapshot.forEach((docSnap) => {
                 const c = { id: docSnap.id, ...docSnap.data() };
-                const cleanPhone = String(c.phone).replace(/\s+/g, '');
-                const waUrl = "https://wa." + "me/" + cleanPhone;
+                const cleanPhone = String(c.phone || '').replace(/\s+/g, '');
+                const waUrl = "https://wa.me/" + cleanPhone;
                 list.innerHTML += `
                     <div class="contact-item">
                         <div>
@@ -371,7 +387,7 @@
 
     async function changeStock(id, delta) {
         const item = productsCache.find(p => p.id === id);
-        if (item && item.stock + delta < 0) return;
+        if (item && Number(item.stock || 0) + delta < 0) return;
         await db.collection("products").doc(id).update({ stock: firebase.firestore.FieldValue.increment(delta) });
     }
 
@@ -414,6 +430,7 @@
         document.getElementById('contact-phone').value = '';
         document.getElementById('contact-note').value = '';
     }
+
     async function deleteItem(colName, id) {
         if (confirm("Supprimer cet élément ?")) {
             await db.collection(colName).doc(id).delete();
@@ -440,7 +457,3 @@
 </script>
 </body>
 </html>
-
-  
-
-
