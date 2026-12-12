@@ -218,26 +218,28 @@
             .join("");
     }
 
-    async function checkPass() {
-        const inputEl = document.getElementById('admin-pass');
-        const errEl = document.getElementById('login-err');
-        const val = inputEl.value.trim();
-        if (!val) return;
+  
+const ADMIN_HASH = "74626c1dd627dbfb1f78525ab2a5fcc2762e50ae84d5681df744696bc889d786";
 
-        const hash = await sha256Hex(val);
+async function checkPass() {
+    const inputEl = document.getElementById('admin-pass');
+    const errEl = document.getElementById('login-err');
+    const val = inputEl.value.trim();
+    if (!val) return;
 
-        if (hash === ADMIN_HASH) {
-            errEl.style.display = 'none';
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('admin-app').style.display = 'block';
-            sessionStorage.setItem('ln_auth', '1');
-            initFirebase();
-        } else {
-            errEl.style.display = 'block';
-            inputEl.value = '74626c1dd627dbfb1f78525ab2a5fcc2762e50ae84d5681df744696bc889d786';
-        }
+    const hash = await sha256Hex(val);
+
+    if (hash === ADMIN_HASH) {
+        errEl.style.display = 'none';
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-app').style.display = 'block';
+        sessionStorage.setItem('ln_auth', '1');
+        initFirebase();
+    } else {
+        errEl.style.display = 'block';
+        inputEl.value = '';
     }
-
+}
     function switchTab(tabName, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
