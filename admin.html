@@ -208,38 +208,7 @@
     let operationsCache = [];
 
     // Remplace cette valeur par l'empreinte SHA-256 (64 caractères en minuscules)
-    const ADMIN_HASH = "COLLE_TON_HASH_SHA256_ICI";
-
-    async function sha256Hex(text) {
-        const data = new TextEncoder().encode(text);
-        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(hashBuffer))
-            .map(b => b.toString(16).padStart(2, "0"))
-            .join("");
-    }
-
   
-const ADMIN_HASH = "74626c1dd627dbfb1f78525ab2a5fcc2762e50ae84d5681df744696bc889d786";
-
-async function checkPass() {
-    const inputEl = document.getElementById('admin-pass');
-    const errEl = document.getElementById('login-err');
-    const val = inputEl.value.trim();
-    if (!val) return;
-
-    const hash = await sha256Hex(val);
-
-    if (hash === ADMIN_HASH) {
-        errEl.style.display = 'none';
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('admin-app').style.display = 'block';
-        sessionStorage.setItem('ln_auth', '1');
-        initFirebase();
-    } else {
-        errEl.style.display = 'block';
-        inputEl.value = '';
-    }
-}
     function switchTab(tabName, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -260,7 +229,35 @@ async function checkPass() {
             s.onerror = reject;
             document.head.appendChild(s);
         });
+    }const ADMIN_HASH = "74626c1dd627dbfb1f78525ab2a5fcc2762e50ae84d5681df744696bc889d786";
+
+async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+}
+
+async function checkPass() {
+    const inputEl = document.getElementById('admin-pass');
+    const errEl = document.getElementById('login-err');
+    const val = inputEl.value.trim();
+    if (!val) return;
+
+    const hash = await sha256Hex(val);
+
+    if (hash === ADMIN_HASH) {
+        errEl.style.display = 'none';
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-app').style.display = 'block';
+        sessionStorage.setItem('ln_auth', '1');
+        initFirebase();
+    } else {
+        errEl.style.display = 'block';
+        inputEl.value = '';
     }
+}
 
     async function initFirebase() {
         if (db) return;
